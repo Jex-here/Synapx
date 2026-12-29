@@ -1,0 +1,31 @@
+{
+  "name": "Synapx",
+  "short_name": "Synapx",
+  "description": "Entrenador profesional de memoria rápida",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "img/synapx-pack-completo/svg/synapx-favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "img/synapx-pack-completo/png/synapx-favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/synapx-pack-completo/png/synapx-favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

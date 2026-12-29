@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Synapx" />
+  <title>Synapx</title>
+  <link rel="icon" type="image/svg+xml" href="img/synapx-pack-completo/svg/synapx-favicon.svg" />
+  <link rel="icon" type="image/png" sizes="64x64" href="img/synapx-pack-completo/png/synapx-favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="img/synapx-pack-completo/png/synapx-favicon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <link rel="stylesheet" href="css/styles.css?v=211" />
+  <script>
+    (function () {
+      try {
+        var isLight = localStorage.getItem('synapx_theme') === 'light';
+        if (isLight) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+        var metaTheme = document.getElementById('meta-theme-color');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', isLight ? '#eef2f6' : '#0b0f17');
+        }
+        document.documentElement.classList.add('app-hydrating');
+        if (!localStorage.getItem('synapx_db_config') && !localStorage.getItem('synapx_boot_cache_v1')) {
+          document.documentElement.classList.add('app-first-load');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <button
+      type="button"
+      id="btn-mobile-config"
+      class="mobile-nav-btn"
+      title="Abrir ajustes"
+      aria-label="Abrir ajustes"
+      aria-controls="config-panel"
+      aria-expanded="false"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="21" x2="4" y2="14" />
+        <line x1="4" y1="10" x2="4" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="12" />
+        <line x1="12" y1="8" x2="12" y2="3" />
+        <line x1="20" y1="21" x2="20" y2="16" />
+        <line x1="20" y1="12" x2="20" y2="3" />
+        <line x1="2" y1="14" x2="6" y2="14" />
+        <line x1="10" y1="8" x2="14" y2="8" />
+        <line x1="18" y1="16" x2="22" y2="16" />
+      </svg>
+    </button>
+
+    <div class="brand">
+      <button
+        type="button"
+        id="btn-toggle-theme"
+        class="theme-toggle-btn"
+        title="Cambiar a modo día"
+        aria-label="Cambiar a modo día"
+      ></button>
+      <div class="brand-lockup">
+        <img
+          src="img/synapx-pack-completo/svg/synapx-icono-negativo.svg"
+          alt=""
+          class="brand-logo brand-logo-dark"
+          aria-hidden="true"
+        />
+        <img
+          src="img/synapx-pack-completo/svg/synapx-icono.svg"
+          alt=""
+          class="brand-logo brand-logo-light"
+          aria-hidden="true"
+        />
+        <h1>Synapx</h1>
+      </div>
+    </div>
+
+    <nav class="discipline-tabs" aria-label="Disciplinas">
+      <button class="tab-btn active" data-discipline="numbers">Números</button>
+      <button class="tab-btn disabled" disabled title="Próximamente en Fase 2">Figuras</button>
+      <button class="tab-btn disabled" disabled title="Próximamente en Fase 2">Matrices</button>
+      <button class="tab-btn" data-discipline="cards">Cartas</button>
+    </nav>
+
+    <div class="top-actions">
+      <button id="btn-toggle-zen" class="history-tab-btn hidden" title="Ocultar menús para entrenar sin distracciones" aria-hidden="true">
+        Modo Zen <kbd id="kbd-zen">Z</kbd>
+      </button>
+      <button id="btn-last-attempt" class="history-tab-btn" disabled title="Ver historial (último intento en Modo Rápido o últimas 10 respuestas en Estudio)">
+        <span id="last-attempt-dot" class="status-dot"></span>
+        Historial <kbd id="kbd-history">H</kbd>
+      </button>
+      <div class="desktop-menu-wrap">
+        <button
+          type="button"
+          id="btn-desktop-menu"
+          class="icon-btn desktop-menu-btn"
+          title="Menú (Cuenta, Casillero, Estadísticas, Exportar/Importar)"
+          aria-label="Abrir menú de opciones"
+          aria-controls="desktop-menu-popover"
+          aria-expanded="false"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+        </button>
+
+        <div id="desktop-menu-popover" class="desktop-menu-popover hidden" role="menu" aria-label="Opciones">
+          <button type="button" id="btn-open-casillero" class="desktop-menu-item" role="menuitem" title="Abrir casillero mental y mapa de atajos">
+            <span class="desktop-menu-item-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
+              <span>Casillero</span>
+            </span>
+            <kbd id="kbd-casillero">C</kbd>
+          </button>
+          <button type="button" id="btn-open-stats" class="desktop-menu-item" role="menuitem">
+            <span class="desktop-menu-item-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+              <span>Estadísticas</span>
+            </span>
+            <kbd id="kbd-stats">E</kbd>
+          </button>
+          <button type="button" id="btn-open-account" class="desktop-menu-item" role="menuitem">
+            <span class="desktop-menu-item-left">
+              <span id="account-status-dot" class="status-dot"></span>
+              <span>Cuenta</span>
+            </span>
+          </button>
+          <div class="ctx-menu-sep"></div>
+          <button type="button" id="btn-export-db" class="desktop-menu-item" role="menuitem" title="Exportar configuración, paneles, casillero y estadísticas (.json)">
+            <span class="desktop-menu-item-left">
+              <span class="desktop-menu-symbol">↓</span>
+              <span>Exportar copia (.json)</span>
+            </span>
+          </button>
+          <button type="button" id="btn-import-db" class="desktop-menu-item" role="menuitem" title="Importar copia de seguridad (.json)">
+            <span class="desktop-menu-item-left">
+              <span class="desktop-menu-symbol">↑</span>
+              <span>Importar copia (.json)</span>
+            </span>
+          </button>
+        </div>
+      </div>
+      <input type="file" id="input-import-db" accept=".json" hidden />
+    </div>
+
+    <button
+      type="button"
+      id="btn-mobile-menu"
+      class="mobile-nav-btn mobile-menu-trigger"
+      title="Abrir menú"
+      aria-label="Abrir menú"
+      aria-controls="mobile-menu-drawer"
+      aria-expanded="false"
+    >☰</button>
+  </header>
+
+  <!-- FONDO OSCURECIDO Y CAJÓN DERECHO (SOLO MÓVIL ≤ 960px) -->
+  <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
+
+  <aside id="mobile-menu-drawer" class="mobile-menu-drawer" aria-label="Menú principal" aria-hidden="true">
+    <div class="mobile-drawer-header">
+      <span class="mobile-drawer-title">Menú</span>
+      <button type="button" id="btn-close-menu-drawer" class="mobile-drawer-close" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <div class="mobile-drawer-section">
+      <span class="group-label">Disciplinas</span>
+      <div class="mobile-drawer-list">
+        <button type="button" class="tab-btn active" data-discipline="numbers">Números</button>
+        <button type="button" class="tab-btn disabled" disabled title="Próximamente en Fase 2">Figuras</button>
+        <button type="button" class="tab-btn disabled" disabled title="Próximamente en Fase 2">Matrices</button>
+        <button type="button" class="tab-btn" data-discipline="cards">Cartas</button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer-section">
+      <span class="group-label">Herramientas</span>
+      <div class="mobile-drawer-list">
+        <button type="button" id="btn-mobile-casillero" class="mobile-menu-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span>Casillero</span>
+        </button>
+        <button type="button" id="btn-mobile-stats" class="mobile-menu-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          <span>Estadísticas</span>
+        </button>
+        <button type="button" id="btn-mobile-account" class="mobile-menu-item">
+          <span id="mobile-account-status-dot" class="status-dot"></span>
+          <span>Cuenta</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer-section mobile-drawer-backup">
+      <span class="group-label">Copia de seguridad</span>
+      <div class="mobile-backup-row">
+        <button type="button" id="btn-mobile-export-db" class="mobile-menu-item mobile-backup-btn" title="Exportar copia de seguridad (.json)">
+          <span class="mobile-backup-icon">↓</span>
+          <span>Exportar</span>
+        </button>
+        <button type="button" id="btn-mobile-import-db" class="mobile-menu-item mobile-backup-btn" title="Importar copia de seguridad (.json)">
+          <span class="mobile-backup-icon">↑</span>
+          <span>Importar</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <!-- PANEL DE CONFIGURACIÓN -->
+    <aside id="config-panel" class="config-panel">
+      <div class="mobile-drawer-header">
+        <span class="mobile-drawer-title">Ajustes</span>
+        <button type="button" id="btn-close-config-drawer" class="mobile-drawer-close" aria-label="Cerrar ajustes">✕</button>
+      </div>
+      <section class="control-group">
+        <label class="group-label">Modo de entrenamiento</label>
+        <div class="segmented">
+          <button class="seg-btn" data-mode="casillero" title="Modo Estudio: práctica flash de reconocimiento del casillero">Estudio</button>
+          <button class="seg-btn active" data-mode="slow">Lento</button>
+          <button class="seg-btn" data-mode="fast">Rápido</button>
+        </div>
+      </section>
+
+      <section id="section-number-system" class="control-group">
+        <label class="group-label">Sistema numérico</label>
+        <div class="segmented">
+          <button type="button" class="num-sys-btn" data-num-sys="binaries">Binario</button>
+          <button type="button" class="num-sys-btn active" data-num-sys="decimals">Decimal</button>
+          <button type="button" class="num-sys-btn" data-num-sys="hex">Hex</button>
+        </div>
+      </section>
+
+      <div id="section-cards-top" class="discipline-section hidden">
+        <section class="control-group">
+          <div class="label-row">
+            <label class="group-label">Baraja</label>
+            <div class="segmented compact-seg cards-color-seg" role="group" aria-label="Colores de palo">
+              <button type="button" class="card-color-btn" data-card-colors="2">2 colores</button>
+              <button type="button" class="card-color-btn active" data-card-colors="4">4 colores</button>
+            </div>
+          </div>
+          <div class="cards-deck-row">
+            <div class="segmented cards-deck-type-seg">
+              <button type="button" class="card-deck-btn active" data-card-deck="french52">Francesa</button>
+              <button type="button" class="card-deck-btn" disabled title="Próximamente">Española</button>
+            </div>
+            <div class="cards-decks-mini hide-in-casillero" title="Número de barajas (desliza o escribe)">
+              <button id="btn-cards-decks-dec" class="cards-decks-mini-btn" type="button" aria-label="Menos barajas">−</button>
+              <form class="num-input-form" onsubmit="return false">
+                <input type="number" id="input-cards-decks" class="cards-decks-mini-input" inputmode="numeric" enterkeyhint="done" min="1" max="20" step="1" value="1" aria-label="Cantidad de barajas" />
+              </form>
+              <button id="btn-cards-decks-inc" class="cards-decks-mini-btn" type="button" aria-label="Más barajas">+</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="control-group show-in-casillero">
+          <label class="group-label">Qué practicar</label>
+          <div class="segmented">
+            <button type="button" class="card-study-btn active" data-card-study="cards">Cartas</button>
+            <button type="button" class="card-study-btn" data-card-study="ranks">Números</button>
+            <button type="button" class="card-study-btn" data-card-study="suits">Palos</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="control-group show-in-casillero">
+        <label class="group-label">Bloques por flash</label>
+        <div class="stepper">
+          <button id="btn-cas-blocks-dec" class="step-btn" type="button">−</button>
+          <form class="num-input-form" onsubmit="return false">
+            <input type="number" id="input-cas-blocks" inputmode="numeric" enterkeyhint="done" min="1" max="4" step="1" value="1" />
+          </form>
+          <button id="btn-cas-blocks-inc" class="step-btn" type="button">+</button>
+        </div>
+      </section>
+
+      <section class="control-group hide-in-casillero">
+        <label class="group-label">Tiempo de exposición</label>
+        <div id="time-controls-row" class="time-controls time-controls-with-presets">
+          <button type="button" class="preset-btn active" data-time="1" title="Cargar perfil de 1 s">1 s</button>
+          <button type="button" class="preset-btn" data-time="4" title="Cargar perfil de 4 s">4 s</button>
+          <button type="button" id="btn-time-manual" class="preset-btn" data-time="manual" title="Sin límite fijo: pulsa Espacio o la pantalla para avanzar">Manual</button>
+          <div
+            id="custom-time-wrap"
+            class="custom-input-wrap"
+            title="Rueda del ratón para ajustar ±0.1 s (Shift + rueda: ±1 s)"
+          >
+            <form class="num-input-form" onsubmit="return false">
+              <input type="number" id="input-time" inputmode="decimal" enterkeyhint="done" min="0.1" max="120" step="0.1" value="1" />
+            </form>
+            <span>s</span>
+          </div>
+          <button
+            type="button"
+            id="btn-toggle-presets"
+            class="presets-folder-btn"
+            title="Abrir configuraciones guardadas"
+            aria-label="Abrir configuraciones guardadas"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- DESPLEGABLE DE CONFIGURACIONES POR DISCIPLINA -->
+        <div id="presets-popover" class="sub-panel presets-popover hidden">
+          <div class="groups-pop-header">
+            <div>
+              <span id="presets-pop-title" class="groups-pop-title">Configuraciones</span>
+              <span id="presets-pop-subtitle" class="subtle"></span>
+            </div>
+            <button type="button" id="btn-close-presets" class="zoom-mini-btn" title="Cerrar">✕</button>
+          </div>
+
+          <div class="presets-save-row">
+            <input
+              type="text"
+              id="input-preset-name"
+              class="text-input presets-name-input"
+              placeholder="Buscar o guardar ajuste..."
+              maxlength="40"
+              autocomplete="off"
+            />
+            <button type="button" id="btn-save-preset" class="secondary-btn compact-btn">Guardar</button>
+          </div>
+
+          <p id="presets-folder-note" class="presets-folder-note hidden"></p>
+
+          <div id="presets-list" class="presets-list"></div>
+
+          <div class="presets-footer">
+            <span class="presets-hint presets-hint-desktop">Clic derecho para editar</span>
+            <span class="presets-hint presets-hint-touch">Pulsa ⋮ para opciones</span>
+            <button type="button" id="btn-import-single-preset" class="mini-link-btn">Cargar .json…</button>
+            <input type="file" id="input-import-single-preset" accept=".json" hidden />
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTROLES DE DECIMALES -->
+      <div id="section-decimals" class="discipline-section">
+        <section class="control-group hide-in-casillero">
+          <label class="group-label">Cantidad de dígitos</label>
+          <div class="stepper">
+            <button id="btn-dec-len-dec" class="step-btn" type="button">−</button>
+            <form class="num-input-form" onsubmit="return false">
+              <input type="number" id="input-dec-length" inputmode="numeric" enterkeyhint="done" min="1" max="200" step="1" value="8" />
+            </form>
+            <button id="btn-dec-len-inc" class="step-btn" type="button">+</button>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <div class="label-row">
+            <label class="group-label">Agrupación visual</label>
+            <button type="button" id="btn-open-dec-editor" class="pool-settings-btn hide-in-casillero" title="Abrir editor de panel">Panel</button>
+          </div>
+          <div class="bin-group-split">
+            <div class="bin-group-col">
+              <span class="sub-label">Columnas</span>
+              <div class="segmented compact-seg">
+                <button type="button" class="dec-cols-btn" data-cols="1">1</button>
+                <button type="button" class="dec-cols-btn active" data-cols="2">2</button>
+                <button type="button" class="dec-cols-btn" data-cols="3">3</button>
+              </div>
+            </div>
+            <div class="bin-group-col">
+              <span class="sub-label">Filas</span>
+              <div class="segmented compact-seg">
+                <button type="button" class="dec-rows-btn active" data-rows="1">1</button>
+                <button type="button" class="dec-rows-btn" data-rows="2">2</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <div class="label-row">
+            <label class="group-label">Dígitos permitidos</label>
+            <div class="mini-actions">
+              <button type="button" id="btn-dec-pool-all">Todos</button>
+              <button type="button" id="btn-dec-pool-none">Ninguno</button>
+              <button type="button" id="btn-dec-groups-settings" class="pool-settings-btn" title="Elegir agrupaciones específicas permitidas">
+                Ajustes
+              </button>
+            </div>
+          </div>
+          <div id="dec-pool-container" class="digit-pool"></div>
+
+          <!-- VISOR FLOTANTE DE AGRUPACIONES PERMITIDAS -->
+          <div id="dec-groups-popover" class="sub-panel dec-groups-popover hidden">
+            <div class="groups-pop-header">
+              <div>
+                <span id="dec-groups-title" class="groups-pop-title">Agrupaciones</span>
+                <span id="dec-groups-count" class="subtle"></span>
+              </div>
+              <button type="button" id="btn-close-dec-groups" class="zoom-mini-btn" title="Cerrar">✕</button>
+            </div>
+
+            <div class="groups-pop-toolbar">
+              <input
+                type="text"
+                id="input-dec-groups-search"
+                class="text-input groups-search-input"
+                inputmode="numeric"
+                placeholder="Buscar agrupación..."
+                autocomplete="off"
+              />
+              <div class="mini-actions">
+                <button type="button" id="btn-dec-groups-all">Todos</button>
+                <button type="button" id="btn-dec-groups-none">Ninguno</button>
+              </div>
+            </div>
+
+            <div id="dec-groups-grid" class="dec-groups-grid"></div>
+            <button type="button" id="btn-dec-groups-more" class="auto-btn hidden">Mostrar más...</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- CONTROLES EXCLUSIVOS DE BINARIOS -->
+      <div id="section-binaries" class="discipline-section hidden">
+        <section class="control-group hide-in-casillero">
+          <label class="group-label">Cantidad de dígitos</label>
+          <div class="stepper">
+            <button id="btn-bin-len-dec" class="step-btn" type="button">−</button>
+            <form class="num-input-form" onsubmit="return false">
+              <input type="number" id="input-bin-length" inputmode="numeric" enterkeyhint="done" min="1" max="504" step="1" value="12" />
+            </form>
+            <button id="btn-bin-len-inc" class="step-btn" type="button">+</button>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <div class="label-row">
+            <label class="group-label">Agrupación visual</label>
+            <button type="button" id="btn-open-bin-editor" class="pool-settings-btn hide-in-casillero" title="Abrir editor de panel">Panel</button>
+          </div>
+          <div class="bin-group-split">
+            <div class="bin-group-col">
+              <span class="sub-label">Columnas</span>
+              <div class="segmented compact-seg">
+                <button type="button" class="bin-cols-btn" data-cols="2">2</button>
+                <button type="button" class="bin-cols-btn active" data-cols="3">3</button>
+                <button type="button" class="bin-cols-btn" data-cols="4">4</button>
+              </div>
+            </div>
+            <div class="bin-group-col">
+              <span class="sub-label">Filas</span>
+              <div class="segmented compact-seg">
+                <button type="button" class="bin-rows-btn active" data-rows="1">1</button>
+                <button type="button" class="bin-rows-btn" data-rows="2">2</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <div class="label-row">
+            <label class="group-label">Dígitos permitidos</label>
+            <div class="mini-actions">
+              <button type="button" id="btn-bin-pool-all">Todos</button>
+              <button type="button" id="btn-bin-pool-none">Ninguno</button>
+              <button type="button" id="btn-bin-groups-settings" class="pool-settings-btn" title="Elegir agrupaciones específicas permitidas">
+                Ajustes
+              </button>
+            </div>
+          </div>
+          <div id="bin-pool-container" class="binary-pool-grid"></div>
+
+          <!-- VISOR FLOTANTE DE AGRUPACIONES BINARIAS PERMITIDAS -->
+          <div id="bin-groups-popover" class="sub-panel dec-groups-popover hidden">
+            <div class="groups-pop-header">
+              <div>
+                <span id="bin-groups-title" class="groups-pop-title">Agrupaciones (2 filas)</span>
+                <span id="bin-groups-count" class="subtle"></span>
+              </div>
+              <button type="button" id="btn-close-bin-groups" class="zoom-mini-btn" title="Cerrar">✕</button>
+            </div>
+
+            <div class="groups-pop-toolbar">
+              <input
+                type="text"
+                id="input-bin-groups-search"
+                class="text-input groups-search-input"
+                placeholder="Buscar bits o N.º..."
+                autocomplete="off"
+              />
+              <div class="mini-actions">
+                <button type="button" id="btn-bin-groups-all">Todos</button>
+                <button type="button" id="btn-bin-groups-none">Ninguno</button>
+              </div>
+            </div>
+
+            <div id="bin-groups-grid" class="dec-groups-grid bin-groups-grid"></div>
+            <button type="button" id="btn-bin-groups-more" class="auto-btn hidden">Mostrar más...</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- CONTROLES EXCLUSIVOS DE HEXADECIMAL -->
+      <div id="section-hex" class="discipline-section hidden">
+        <section class="control-group hide-in-casillero">
+          <label class="group-label">Cantidad de dígitos</label>
+          <div class="stepper">
+            <button id="btn-hex-len-dec" class="step-btn" type="button">−</button>
+            <form class="num-input-form" onsubmit="return false">
+              <input type="number" id="input-hex-length" inputmode="numeric" enterkeyhint="done" min="1" max="200" step="1" value="12" />
+            </form>
+            <button id="btn-hex-len-inc" class="step-btn" type="button">+</button>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <div class="label-row">
+            <label class="group-label">Agrupación visual</label>
+            <button type="button" id="btn-open-hex-editor" class="pool-settings-btn hide-in-casillero" title="Abrir editor de panel">Panel</button>
+          </div>
+          <div class="bin-group-split">
+            <div class="bin-group-col">
+              <span class="sub-label">Columnas</span>
+              <div class="segmented compact-seg">
+                <button type="button" class="hex-cols-btn" data-cols="1">1</button>
+                <button type="button" class="hex-cols-btn active" data-cols="2">2</button>
+                <button type="button" class="hex-cols-btn" data-cols="3">3</button>
+              </div>
+            </div>
+            <div class="bin-group-col">
+              <span class="sub-label">Filas</span>
+              <div class="segmented compact-seg">
+                <button type="button" class="hex-rows-btn active" data-rows="1">1</button>
+                <button type="button" class="hex-rows-btn" data-rows="2">2</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <div class="label-row">
+            <label class="group-label">Dígitos permitidos</label>
+            <div class="mini-actions">
+              <button type="button" id="btn-hex-pool-all">Todos</button>
+              <button type="button" id="btn-hex-pool-none">Ninguno</button>
+              <button type="button" id="btn-hex-groups-settings" class="pool-settings-btn" title="Elegir agrupaciones específicas permitidas">
+                Ajustes
+              </button>
+            </div>
+          </div>
+          <div id="hex-pool-container" class="hex-pool-grid"></div>
+
+          <!-- VISOR FLOTANTE DE AGRUPACIONES HEXADECIMALES PERMITIDAS -->
+          <div id="hex-groups-popover" class="sub-panel dec-groups-popover hidden">
+            <div class="groups-pop-header">
+              <div>
+                <span id="hex-groups-title" class="groups-pop-title">Agrupaciones Hex</span>
+                <span id="hex-groups-count" class="subtle"></span>
+              </div>
+              <button type="button" id="btn-close-hex-groups" class="zoom-mini-btn" title="Cerrar">✕</button>
+            </div>
+
+            <div class="groups-pop-toolbar">
+              <input
+                type="text"
+                id="input-hex-groups-search"
+                class="text-input groups-search-input"
+                placeholder="Buscar hex..."
+                autocomplete="off"
+              />
+              <div class="mini-actions">
+                <button type="button" id="btn-hex-groups-all">Todos</button>
+                <button type="button" id="btn-hex-groups-none">Ninguno</button>
+              </div>
+            </div>
+
+            <div id="hex-groups-grid" class="dec-groups-grid bin-groups-grid"></div>
+            <button type="button" id="btn-hex-groups-more" class="auto-btn hidden">Mostrar más...</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- CONTROLES DE CARTAS -->
+      <div id="section-cards" class="discipline-section hidden">
+        <section class="control-group hide-in-casillero">
+          <div class="label-row">
+            <label class="group-label">Cantidad de cartas</label>
+            <div
+              id="cards-repeat-toggle"
+              class="segmented compact-seg cards-repeat-toggle"
+              role="group"
+              aria-label="Repetición de cartas"
+              title="No se repiten cartas"
+            >
+              <button type="button" class="cards-repeat-btn" data-cards-no-repeat="false" aria-pressed="false">Repetir</button>
+              <button type="button" class="cards-repeat-btn active" data-cards-no-repeat="true" aria-pressed="true">Sin repetir</button>
+            </div>
+          </div>
+          <div class="stepper">
+            <button id="btn-cards-len-dec" class="step-btn" type="button">−</button>
+            <form class="num-input-form" onsubmit="return false">
+              <input type="number" id="input-cards-length" inputmode="numeric" enterkeyhint="done" min="1" max="52" step="1" value="12" />
+            </form>
+            <button id="btn-cards-len-inc" class="step-btn" type="button">+</button>
+          </div>
+        </section>
+
+        <section class="control-group hide-in-casillero">
+          <div class="label-row">
+            <label class="group-label">Agrupación visual</label>
+            <button type="button" id="btn-open-cards-editor" class="pool-settings-btn hide-in-casillero" title="Abrir editor de panel">Panel</button>
+          </div>
+          <div class="segmented">
+            <button type="button" class="cards-group-btn" data-card-group="1">1</button>
+            <button type="button" class="cards-group-btn active" data-card-group="2">2</button>
+            <button type="button" class="cards-group-btn" data-card-group="3">3</button>
+            <button type="button" class="cards-group-btn" data-card-group="4">4</button>
+          </div>
+        </section>
+
+        <section class="control-group">
+          <div class="label-row">
+            <label id="cards-pool-title" class="group-label cards-pool-title">Cartas permitidas</label>
+            <div class="mini-actions">
+              <button type="button" id="btn-cards-all">Todos</button>
+              <button type="button" id="btn-cards-none">Ninguno</button>
+              <button
+                type="button"
+                id="btn-cards-groups-settings"
+                class="pool-settings-btn groups-settings-btn"
+                title="Elegir combinaciones concretas"
+              >Ajustes</button>
+            </div>
+          </div>
+
+          <div id="cards-side-suits-wrap" class="cards-side-group">
+            <span id="cards-side-suits-label" class="sub-label">Palos</span>
+            <div id="cards-suits-pool" class="cards-suits-grid"></div>
+          </div>
+
+          <div id="cards-side-ranks-wrap" class="cards-side-group">
+            <span id="cards-side-ranks-label" class="sub-label">Números</span>
+            <div id="cards-ranks-pool" class="cards-ranks-grid"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- CONTROLES COMUNES -->
+      <section class="control-group hide-in-casillero">
+        <label class="group-label">Espera previa</label>
+        <div class="time-controls">
+          <button type="button" class="delay-preset-btn" data-delay="0">0 s</button>
+          <button type="button" class="delay-preset-btn active" data-delay="1">1 s</button>
+          <div
+            id="custom-delay-wrap"
+            class="custom-input-wrap"
+            title="Rueda del ratón para ajustar ±0.1 s (Shift + rueda: ±1 s)"
+          >
+            <form class="num-input-form" onsubmit="return false">
+              <input type="number" id="input-delay" inputmode="decimal" enterkeyhint="done" min="0" max="3" step="0.1" value="1" />
+            </form>
+            <span>s</span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="fontsize-control-group"
+        class="control-group"
+        title="Rueda del ratón para ajustar ±4 px (Shift + rueda: ±12 px)"
+      >
+        <div class="label-row">
+          <label class="group-label" for="input-fontsize">Tamaño</label>
+          <div class="fontsize-meta">
+            <span id="fontsize-val" class="subtle">64 px</span>
+            <button type="button" id="btn-fontsize-default" class="mini-link-btn">Predeterminado</button>
+          </div>
+        </div>
+        <input type="range" id="input-fontsize" min="16" max="120" step="2" value="64" />
+      </section>
+
+      <!-- AJUSTES DE ATAJOS DE TECLADO (ABRE FLOTANDO HACIA ARRIBA) -->
+      <section class="control-group hotkeys-group">
+        <div id="hotkeys-config-body" class="sub-panel hotkeys-popover hidden">
+          <div class="hotkey-trigger-row">
+            <span class="sub-label">Iniciar intento al</span>
+            <div class="segmented compact-seg">
+              <button type="button" class="trigger-btn active" data-trigger="keydown">Pulsar</button>
+              <button type="button" class="trigger-btn" data-trigger="keyup">Soltar</button>
+            </div>
+          </div>
+
+          <div id="hotkeys-list" class="hotkeys-list"></div>
+
+          <div class="hotkeys-footer">
+            <span class="hotkey-tip">Haz clic en un atajo y pulsa tu tecla.</span>
+            <button type="button" id="btn-reset-hotkeys" class="mini-link-btn">Restablecer</button>
+          </div>
+        </div>
+
+        <button type="button" id="btn-toggle-hotkeys" class="collapse-btn">
+          <span>Atajos de teclado</span>
+          <span id="hotkeys-chevron" class="chevron">▴</span>
+        </button>
+      </section>
+    </aside>
+
+    <!-- ESCENARIO CENTRAL -->
+    <section id="stage" class="stage">
+      <!-- ACCESO RÁPIDO AL HISTORIAL EN MÓVIL (SOLO MODO RÁPIDO) -->
+      <button
+        type="button"
+        id="btn-mobile-history"
+        class="mobile-history-fab hidden"
+        disabled
+        title="Historial del último intento"
+        aria-label="Historial del último intento"
+      >
+        <span id="mobile-last-attempt-dot" class="status-dot"></span>
+        <span>H</span>
+      </button>
+
+      <!-- GUÍA VISUAL TENUE DE CAJAS EN MODO ZEN -->
+      <div
+        id="zen-ghost-layer"
+        class="zen-ghost-layer hidden"
+        aria-hidden="true"
+      ></div>
+
+      <!-- 1. ESPERA -->
+      <div id="view-idle" class="stage-view active">
+        <div id="idle-preview-wrap" class="idle-preview-wrap hide-in-casillero">
+          <div id="idle-preview-box" class="idle-preview-box"></div>
+        </div>
+
+        <div id="idle-cas-shell" class="idle-cas-shell">
+          <div class="cas-drill-topbar">
+            <span id="idle-cas-meta" class="cas-drill-meta"></span>
+          </div>
+          <div class="cas-drill-card idle-cas-placeholder" aria-hidden="true"></div>
+        </div>
+
+        <p id="idle-warning" class="idle-warning hidden"></p>
+
+        <div class="action-row">
+          <button
+            type="button"
+            id="btn-toggle-preview"
+            class="preview-eye-btn active hide-in-casillero"
+            title="Ocultar vista previa"
+            aria-label="Ocultar vista previa"
+          ></button>
+          <button id="btn-start" class="primary-btn">Empezar intento <kbd id="kbd-start">Espacio</kbd></button>
+        </div>
+      </div>
+
+      <!-- 1B. AJUSTES DE AGRUPACIONES / CADENAS PERMITIDAS -->
+      <div id="view-groups" class="stage-view groups-view">
+        <div class="groups-view-card">
+          <div class="groups-view-header">
+            <div class="groups-view-title-group">
+              <h2 id="groups-view-title" class="stage-title">Agrupaciones permitidas</h2>
+              <span id="groups-view-badge" class="groups-count-badge"></span>
+            </div>
+            <div class="groups-header-right">
+              <div id="groups-size-switcher" class="segmented compact-seg groups-size-switcher hidden"></div>
+              <button id="btn-close-groups-view" class="primary-btn compact-btn" type="button">
+                Listo <kbd>Esc</kbd>
+              </button>
+            </div>
+          </div>
+
+          <div class="groups-view-toolbar">
+            <div class="groups-toolbar-row">
+              <div class="groups-toolbar-left">
+                <div class="groups-search-box">
+                  <input
+                    type="text"
+                    id="input-groups-search"
+                    class="text-input"
+                    placeholder="Ej: 20-2F, roca..."
+                    autocomplete="off"
+                  />
+                  <button type="button" id="btn-clear-groups-search" class="groups-search-clear hidden" aria-label="Limpiar búsqueda">✕</button>
+                </div>
+
+                <div class="segmented compact-seg" role="group" aria-label="Filtrar por estado">
+                  <button type="button" class="groups-filter-btn active" data-groups-filter="all">Todas</button>
+                  <button type="button" class="groups-filter-btn" data-groups-filter="active">Activas</button>
+                  <button type="button" class="groups-filter-btn" data-groups-filter="inactive">Inactivas</button>
+                </div>
+
+                <div id="groups-toolbar-toggles" class="groups-toolbar-toggles">
+                  <label id="groups-numbers-toggle-wrap" class="groups-words-toggle" title="Mostrar número/código asociado en cada tarjeta">
+                    <input type="checkbox" id="chk-groups-show-numbers" checked />
+                    <span>Números</span>
+                  </label>
+                  <label class="groups-words-toggle" title="Mostrar palabras del casillero debajo de cada agrupación">
+                    <input type="checkbox" id="chk-groups-show-words" checked />
+                    <span>Palabras</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="groups-toolbar-actions">
+                <button type="button" id="btn-groups-all" class="auto-btn">Todos</button>
+                <button type="button" id="btn-groups-none" class="auto-btn">Ninguno</button>
+                <button type="button" id="btn-groups-invert" class="auto-btn">Invertir</button>
+              </div>
+            </div>
+
+            <div class="groups-saved-ranges-row">
+              <button type="button" id="btn-save-group-range" class="auto-btn groups-save-range-btn" disabled title="Guardar la configuración actual (máx. 6)">
+                + Guardar configuración
+              </button>
+              <div id="groups-saved-ranges-list" class="groups-saved-ranges-list"></div>
+            </div>
+          </div>
+
+          <div id="groups-view-grid-wrap" class="groups-view-grid-wrap">
+            <div id="groups-view-grid" class="groups-view-grid"></div>
+            <button type="button" id="btn-groups-view-more" class="auto-btn groups-load-more-btn hidden">Mostrar más...</button>
+          </div>
+
+          <div class="groups-view-footer">
+            <span id="groups-view-shown" class="groups-shown-info"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. EDITOR DE PANEL LIBRE -->
+      <div id="view-editor" class="stage-view editor-view">
+        <div class="editor-header">
+          <div>
+            <h2 class="stage-title"><span class="editor-title-prefix">Editor de </span>Panel</h2>
+            <p class="subtle">Arrastra cada ficha donde quieras que aparezca en pantalla. El orden (#1, #2...) marca el orden de lectura.</p>
+          </div>
+          <button id="btn-close-editor" class="primary-btn">Listo <kbd id="kbd-editor-close">Esc</kbd></button>
+        </div>
+
+        <div class="editor-subbar">
+          <div class="toolbar-group editor-grid-controls">
+            <div id="editor-touch-mode-wrap" class="segmented compact-seg editor-touch-mode-wrap" role="group" aria-label="Modo táctil">
+              <button type="button" class="editor-touch-mode-btn active" data-touch-mode="move">Mover</button>
+              <button type="button" class="editor-touch-mode-btn" data-touch-mode="select">Marcar</button>
+            </div>
+          </div>
+
+          <div id="editor-auto-actions" class="toolbar-group"></div>
+        </div>
+
+        <div id="editor-reorder-banner" class="editor-reorder-banner hidden" role="status">
+          <span id="editor-reorder-text"></span>
+          <button type="button" id="btn-cancel-reorder" class="mini-link-btn">Cancelar</button>
+        </div>
+
+        <div class="editor-canvas-row">
+          <div id="mobile-count-rail-wrap" class="mobile-count-rail-wrap" aria-label="Cantidad de dígitos e historial" hidden>
+            <div class="mobile-count-stepper-group">
+              <button
+                type="button"
+                id="btn-mobile-editor-count-inc"
+                class="mobile-count-step-btn"
+                aria-label="Aumentar cantidad"
+              >
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                  <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                </svg>
+              </button>
+              <form class="num-input-form" onsubmit="return false">
+                <input
+                  type="number"
+                  id="input-mobile-editor-count"
+                  class="mobile-count-input"
+                  inputmode="numeric"
+                  enterkeyhint="done"
+                  min="1"
+                  max="200"
+                  step="1"
+                  value="8"
+                  aria-label="Cantidad de dígitos"
+                />
+              </form>
+              <button
+                type="button"
+                id="btn-mobile-editor-count-dec"
+                class="mobile-count-step-btn"
+                aria-label="Disminuir cantidad"
+              >
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                  <path d="M3 8h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="mobile-history-btn-group">
+              <button
+                type="button"
+                id="btn-mobile-editor-undo"
+                class="mobile-count-step-btn mobile-history-btn"
+                aria-label="Deshacer"
+                title="Deshacer"
+                disabled
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                  <path d="M9 14L4 9l5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="btn-mobile-editor-redo"
+                class="mobile-count-step-btn mobile-history-btn"
+                aria-label="Rehacer"
+                title="Rehacer"
+                disabled
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                  <path d="M15 14l5-5-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div id="layout-viewport" class="layout-viewport">
+            <div id="layout-canvas" class="layout-canvas">
+              <svg id="editor-grid-svg" class="editor-grid-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+            </div>
+          </div>
+          <div id="mobile-zoom-rail-wrap" class="mobile-zoom-rail-wrap" aria-label="Zoom del editor">
+            <span id="mobile-zoom-label" class="mobile-zoom-label">100%</span>
+            <div id="mobile-zoom-track" class="mobile-zoom-track" role="slider" aria-label="Zoom" aria-valuemin="100" aria-valuemax="300" aria-valuenow="100">
+              <div id="mobile-zoom-fill" class="mobile-zoom-fill"></div>
+              <div id="mobile-zoom-thumb" class="mobile-zoom-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="editor-mobile-dpad" class="editor-mobile-dpad">
+          <span id="editor-dpad-hint" class="editor-dpad-hint">Toca para mover</span>
+          <div class="editor-dpad-arrows">
+            <button type="button" id="btn-dpad-left" class="dpad-btn" aria-label="Mover izquierda">←</button>
+            <button type="button" id="btn-dpad-up" class="dpad-btn" aria-label="Mover arriba">↑</button>
+            <button type="button" id="btn-dpad-down" class="dpad-btn" aria-label="Mover abajo">↓</button>
+            <button type="button" id="btn-dpad-right" class="dpad-btn" aria-label="Mover derecha">→</button>
+          </div>
+        </div>
+
+        <div class="editor-zoom-bar">
+          <span class="zoom-hint"><kbd>Ctrl</kbd> + rueda para zoom</span>
+          <div class="zoom-controls">
+            <button type="button" id="btn-zoom-out" class="zoom-mini-btn" title="Disminuir zoom">−</button>
+            <span id="zoom-level-label" class="zoom-level-label">100%</span>
+            <button type="button" id="btn-zoom-in" class="zoom-mini-btn" title="Ampliar zoom">+</button>
+            <button type="button" id="btn-zoom-reset" class="zoom-reset-btn" disabled title="Volver al 100% (Ctrl + 0)">
+              Vista predeterminada
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. HISTORIAL (SOLO INTENTO ANTERIOR) -->
+      <div id="view-history" class="stage-view">
+        <div class="history-header">
+          <h2 class="stage-title">Historial</h2>
+          <p id="history-meta" class="subtle"></p>
+        </div>
+        <div id="history-display" class="history-display"></div>
+        <div class="action-row">
+          <button id="btn-close-history" class="secondary-btn">Cerrar <kbd id="kbd-history-close">H</kbd></button>
+          <button id="btn-history-next" class="primary-btn">Nuevo intento <kbd id="kbd-history-next">Espacio</kbd></button>
+        </div>
+      </div>
+
+      <!-- 4. ESPERA PREVIA (PANTALLA LIMPIA SIN CONTADOR) -->
+      <div id="view-prewait" class="stage-view"></div>
+
+      <!-- 5. MEMORIZACIÓN -->
+      <div id="view-memorize" class="stage-view">
+        <div id="cards-memorize-deck-pill" class="cards-deck-pill hidden"></div>
+        <div id="sequence-display" class="sequence-display"></div>
+      </div>
+
+      <!-- 6. RESPUESTA MODO LENTO -->
+      <div id="view-recall-slow" class="stage-view">
+        <div class="recall-header-bar">
+          <h2 class="stage-title">Introduce la secuencia</h2>
+          <div id="cards-recall-deck-nav" class="cards-deck-nav cards-deck-nav-inline hidden" role="navigation" aria-label="Navegar entre barajas">
+            <button type="button" id="btn-cards-recall-deck-prev" class="cards-deck-nav-btn" aria-label="Baraja anterior">‹</button>
+            <span id="cards-recall-deck-label" class="cards-deck-nav-label">1 / 1</span>
+            <button type="button" id="btn-cards-recall-deck-next" class="cards-deck-nav-btn" aria-label="Baraja siguiente">›</button>
+          </div>
+          <p id="answer-counter" class="answer-counter"></p>
+        </div>
+        <div id="recall-slots-board" class="recall-slots-board hidden" aria-label="Casillas de respuesta"></div>
+        <input
+          type="text"
+          id="answer-input"
+          class="answer-input"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder=""
+        />
+        <p id="hotkey-hint-bar" class="hotkey-hint-bar"></p>
+        <div id="bin-recall-mode-bar" class="bin-recall-mode-bar hidden" role="group" aria-label="Modo de entrada binaria">
+          <button type="button" class="bin-input-mode-btn active" data-bin-input-mode="bits">0 / 1</button>
+          <button type="button" class="bin-input-mode-btn" data-bin-input-mode="casillero">Casillero (0–9)</button>
+        </div>
+        <div id="cards-recall-wrap" class="cards-recall-wrap hidden" aria-label="Entrada de cartas">
+          <div id="cards-recall-stage-fit" class="cards-recall-stage-fit">
+            <div id="cards-recall-slots" class="cards-recall-slots"></div>
+          </div>
+          <div class="cards-recall-pad">
+            <div class="cards-recall-pad-head">
+              <div class="cards-recall-method-control">
+                <span class="cards-recall-method-label">Rellenar con</span>
+                <div id="cards-recall-method-group" class="segmented compact-seg cards-recall-method-seg" role="group" aria-label="Forma de responder">
+                  <button type="button" class="cards-recall-method-btn" data-card-recall="keyboard" title="Responder con la carta: número y palo">Simple</button>
+                  <button type="button" class="cards-recall-method-btn" data-card-recall="cas52" title="Responder según el casillero de 52 cartas">52</button>
+                  <button type="button" class="cards-recall-method-btn" data-card-recall="pao" title="Responder según el método PAO">PAO</button>
+                  <button type="button" class="cards-recall-method-btn" data-card-recall="palos4" title="Responder según el método de 4 palos y dos pares">4p·2·2</button>
+                </div>
+              </div>
+              <div id="cards-recall-mode-seg" class="segmented compact-seg cards-recall-mode-seg hidden" role="group" aria-label="Modo de entrada">
+                <button type="button" id="btn-cards-mode-cas" class="cards-input-mode-btn">Casillero</button>
+                <button type="button" id="btn-cards-mode-kbd" class="cards-input-mode-btn active">Teclado</button>
+              </div>
+              <span id="cards-recall-phase-pill" class="cards-recall-phase-pill hidden"></span>
+              <div id="cards-keys-map" class="cards-keys-map cards-keys-inline"></div>
+              <span id="cards-pending-rank" class="cards-pending-rank is-empty"></span>
+              <div id="cards-cas-inline-wrap" class="cards-cas-inline-wrap hidden">
+                <input
+                  type="text"
+                  id="cards-cas-input"
+                  class="cards-cas-input"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Escribe consonantes o palabra..."
+                />
+              </div>
+              <div class="cards-recall-head-actions">
+                <button type="button" id="btn-cards-recall-undo" class="auto-btn">Borrar última</button>
+              </div>
+            </div>
+            <div id="cards-recall-kbd-pad">
+              <div id="cards-recall-ranks" class="cards-recall-ranks"></div>
+              <div id="cards-recall-suits" class="cards-recall-suits"></div>
+            </div>
+            <div id="cards-recall-cas-pad" class="cards-cas-pad hidden">
+              <div id="cards-cas-steps" class="cards-cas-steps"></div>
+              <div id="cards-cas-matches" class="cards-cas-matches"></div>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="btn-mobile-show-numpad" class="mobile-keyboard-switch-btn hidden">
+          Volver a botones numéricos
+        </button>
+        <div id="mobile-numpad" class="mobile-numpad" aria-label="Teclado numérico">
+          <button type="button" class="numpad-btn numpad-btn-hex hidden" data-digit="0">0</button>
+          <button type="button" class="numpad-btn" data-digit="1">1</button>
+          <button type="button" class="numpad-btn" data-digit="2">2</button>
+          <button type="button" class="numpad-btn" data-digit="3">3</button>
+          <button type="button" class="numpad-btn" data-digit="4">4</button>
+          <button type="button" class="numpad-btn" data-digit="5">5</button>
+          <button type="button" class="numpad-btn" data-digit="6">6</button>
+          <button type="button" class="numpad-btn" data-digit="7">7</button>
+          <button type="button" class="numpad-btn" data-digit="8">8</button>
+          <button type="button" class="numpad-btn" data-digit="9">9</button>
+          <button type="button" class="numpad-btn numpad-btn-hex hidden" data-digit="10" data-bin-digit="10" data-hex-digit="A">10</button>
+          <button type="button" class="numpad-btn numpad-btn-hex hidden" data-digit="11" data-bin-digit="11" data-hex-digit="B">11</button>
+          <button type="button" class="numpad-btn numpad-btn-hex hidden" data-digit="12" data-bin-digit="12" data-hex-digit="C">12</button>
+          <button type="button" class="numpad-btn numpad-btn-hex hidden" data-digit="13" data-bin-digit="13" data-hex-digit="D">13</button>
+          <button type="button" class="numpad-btn numpad-btn-hex hidden" data-digit="14" data-bin-digit="14" data-hex-digit="E">14</button>
+          <button type="button" class="numpad-btn numpad-btn-hex hidden" data-digit="15" data-bin-digit="15" data-hex-digit="F">15</button>
+          <button type="button" id="btn-mobile-open-keyboard" class="numpad-btn numpad-btn-action" aria-label="Abrir teclado del sistema">Teclado</button>
+          <button type="button" class="numpad-btn numpad-btn-std-zero" data-digit="0">0</button>
+          <button type="button" id="btn-mobile-backspace" class="numpad-btn numpad-btn-action numpad-btn-backspace" aria-label="Borrar último dígito">⌫</button>
+        </div>
+        <div class="action-row">
+          <button id="btn-cancel-slow" class="secondary-btn">Cancelar <kbd id="kbd-cancel-slow">Esc</kbd></button>
+          <button type="button" id="btn-mobile-open-keyboard-row" class="secondary-btn mobile-row-extra hidden" aria-label="Abrir teclado del sistema">Teclado</button>
+          <button id="btn-submit-slow" class="primary-btn">Comprobar <kbd id="kbd-submit-slow">Enter</kbd></button>
+          <button type="button" id="btn-mobile-backspace-row" class="secondary-btn mobile-row-extra mobile-row-backspace hidden" aria-label="Borrar último dígito">⌫</button>
+        </div>
+      </div>
+
+      <!-- 7. RESULTADO MODO LENTO -->
+      <div id="view-result" class="stage-view">
+        <div class="result-header-bar">
+          <div id="result-badge" class="result-badge"></div>
+          <div id="cards-result-deck-nav" class="cards-deck-nav cards-deck-nav-inline hidden" role="navigation" aria-label="Barajas del resultado">
+            <button type="button" id="btn-cards-result-deck-prev" class="cards-deck-nav-btn" aria-label="Baraja anterior">‹</button>
+            <span id="cards-result-deck-label" class="cards-deck-nav-label">Baraja 1 / 1</span>
+            <button type="button" id="btn-cards-result-deck-next" class="cards-deck-nav-btn" aria-label="Baraja siguiente">›</button>
+          </div>
+          <p id="result-stats" class="result-stats"></p>
+        </div>
+        <div id="result-diff" class="result-diff"></div>
+        <div class="action-row">
+          <button id="btn-review-result" class="secondary-btn" type="button" aria-pressed="false">Revisar <kbd id="kbd-review-result">R</kbd></button>
+          <button id="btn-next-round" class="primary-btn">Siguiente intento <kbd id="kbd-next-round">Espacio</kbd></button>
+        </div>
+      </div>
+
+      <!-- 8. RECONOCIMIENTO FLASH DE CASILLERO -->
+      <div id="view-cas-drill" class="stage-view">
+        <div class="cas-drill-shell">
+          <div class="cas-drill-topbar">
+            <span id="cas-drill-meta" class="cas-drill-meta"></span>
+            <button type="button" id="btn-cas-drill-exit" class="secondary-btn compact-btn">Salir <kbd id="kbd-cas-drill-exit">Esc</kbd></button>
+          </div>
+          <div id="cas-drill-card" class="cas-drill-card" role="button" tabindex="0" aria-label="Revelar o avanzar flash">
+            <div id="cas-drill-code" class="cas-drill-code"></div>
+            <div id="cas-drill-reveal" class="cas-drill-reveal hidden">
+              <div id="cas-drill-word" class="cas-drill-word"></div>
+              <div class="cas-drill-sub">
+                <span id="cas-drill-rev-code" class="cas-drill-rev-code"></span>
+                <span id="cas-drill-time" class="cas-drill-time"></span>
+              </div>
+            </div>
+          </div>
+          <div id="cas-drill-actions" class="cas-drill-actions hidden">
+            <button type="button" id="btn-cas-drill-fail" class="secondary-btn cas-drill-fail-btn">Fallo <kbd id="kbd-cas-drill-fail">X</kbd></button>
+            <button type="button" id="btn-cas-drill-next" class="primary-btn cas-drill-next-btn">Siguiente <kbd id="kbd-cas-drill-next">Espacio</kbd></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VENTANA DE CASILLERO MENTAL -->
+  <div id="casillero-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cas-modal-title">
+    <div class="casillero-modal">
+      <div class="modal-header cas-modal-header">
+        <h2 id="cas-modal-title" class="modal-title">Casillero Mental</h2>
+
+        <div class="discipline-tabs cas-header-tabs">
+          <button type="button" class="cas-disc-btn active" data-disc-group="numbers">Números</button>
+          <button type="button" class="cas-disc-btn disabled" disabled title="Disponible en Fase 2">Figuras</button>
+          <button type="button" class="cas-disc-btn disabled" disabled title="Disponible en Fase 2">Matrices</button>
+          <button type="button" class="cas-disc-btn" data-disc-group="cards" data-disc="cards">Cartas</button>
+        </div>
+
+        <button id="btn-close-casillero" class="secondary-btn compact-btn" type="button">Cerrar <kbd>Esc</kbd></button>
+      </div>
+
+      <div class="cas-top-bar">
+        <div id="cas-num-sys-bar" class="segmented compact-seg">
+          <button type="button" class="cas-num-sys-btn" data-disc="binaries">Binario</button>
+          <button type="button" class="cas-num-sys-btn active" data-disc="decimals">Decimal</button>
+          <button type="button" class="cas-num-sys-btn" data-disc="hex">Hex</button>
+        </div>
+
+        <div class="cas-top-right">
+          <div id="cas-bin-bits-bar" class="segmented compact-seg hidden">
+            <button class="cas-bits-btn" data-bits="2">2 bits</button>
+            <button class="cas-bits-btn active" data-bits="3">3 bits</button>
+            <button class="cas-bits-btn" data-bits="4">4 bits</button>
+          </div>
+
+          <div id="cas-subview-tabs" class="segmented compact-seg hidden"></div>
+        </div>
+
+        <div id="cas-cards-subbar" class="cas-cards-subbar hidden">
+          <div class="segmented compact-seg cas-cards-tabs" role="tablist" aria-label="Secciones del casillero de cartas">
+            <button type="button" class="cas-cards-tab-btn active" data-cards-tab="cards">Cartas</button>
+            <button type="button" class="cas-cards-tab-btn" data-cards-tab="pao">PAO</button>
+            <button type="button" class="cas-cards-tab-btn" data-cards-tab="ranks">Números</button>
+            <button type="button" class="cas-cards-tab-btn" data-cards-tab="suits">Palos</button>
+          </div>
+          <div id="cas-cards-subbar-right" class="cas-cards-subbar-right">
+            <div id="cas-cards-submode" class="segmented compact-seg hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cas-body">
+        <!-- VISTA SIMPLE: ASOCIACIÓN LIBRE DE LETRAS POR NÚMERO -->
+        <section id="cas-view-simple" class="cas-view">
+          <div class="cas-simple-head">
+            <span id="cas-simple-subtitle" class="subtle">Asocia las letras que quieras a cada dígito como atajo de teclado.</span>
+            <div class="toolbar-group">
+              <button type="button" id="btn-cas-simple-default" class="auto-btn">Cargar estándar</button>
+              <button type="button" id="btn-cas-simple-clear" class="auto-btn">Vaciar</button>
+            </div>
+          </div>
+
+          <div id="cas-simple-warning" class="cas-conflict-banner hidden"></div>
+          <div id="cas-simple-grid" class="cas-simple-grid"></div>
+        </section>
+
+        <!-- VISTA AVANZADA: CUADRÍCULA COMPACTA DE PALABRAS CON DEDUCCIÓN AUTOMÁTICA -->
+        <section id="cas-view-advanced" class="cas-view hidden">
+          <div class="cas-adv-toolbar">
+            <div class="cas-search-wrap">
+              <input
+                type="text"
+                id="cas-search-input"
+                class="text-input cas-search"
+                placeholder="Buscar código o palabra..."
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                id="btn-cas-search-clear"
+                class="cas-search-clear-btn hidden"
+                title="Limpiar búsqueda (Esc)"
+                aria-label="Limpiar búsqueda"
+              >✕</button>
+            </div>
+
+            <div class="segmented compact-seg cas-filter-group">
+              <button type="button" class="cas-filter-btn active" data-filter="all">Todos</button>
+              <button type="button" class="cas-filter-btn" data-filter="filled">Rellenos</button>
+              <button type="button" class="cas-filter-btn" data-filter="empty">Vacíos</button>
+            </div>
+
+            <div id="cas-io-group" class="cas-io-group">
+              <button type="button" id="btn-cas-export" class="icon-btn cas-io-btn" title="Exportar casillero (.json)">↓</button>
+              <button type="button" id="btn-cas-import" class="icon-btn cas-io-btn" title="Importar casillero (pegar texto, CSV, TXT, JSON u otro casillero)">↑</button>
+              <input type="file" id="input-cas-import" accept=".json,.csv,.txt,.tsv" hidden />
+              <span id="cas-clear-slot" class="cas-clear-slot"></span>
+            </div>
+          </div>
+
+          <div id="cas-derived-bar" class="cas-derived-bar"></div>
+          <div id="cas-adv-warning" class="cas-conflict-banner hidden"></div>
+          <div id="cas-adv-prefix-bar" class="cas-rank-filter-row hidden"></div>
+          <div id="cas-advanced-grid" class="cas-advanced-grid"></div>
+        </section>
+
+        <!-- VISTA CARTAS: CASILLERO FLEXIBLE (CARTAS, PAO, NÚMEROS, PALOS) -->
+        <section id="cas-view-cards" class="cas-view hidden">
+          <div class="cas-cards-toolbar">
+            <div class="cas-search-wrap">
+              <input
+                type="text"
+                id="cas-cards-search"
+                class="text-input cas-search"
+                placeholder="Buscar carta, palo o palabra..."
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                id="btn-cas-cards-search-clear"
+                class="cas-search-clear-btn hidden"
+                title="Limpiar búsqueda (Esc)"
+                aria-label="Limpiar búsqueda"
+              >✕</button>
+            </div>
+            <div class="cas-cards-toolbar-right">
+              <span id="cas-cards-status" class="cas-cards-status"></span>
+              <button type="button" id="btn-cas-cards-export" class="icon-btn cas-io-btn" title="Exportar casillero de cartas (.json)" aria-label="Exportar casillero de cartas">↓</button>
+              <button type="button" id="btn-cas-cards-import" class="icon-btn cas-io-btn" title="Importar casillero (pegar texto, CSV, TXT o JSON)" aria-label="Importar casillero de cartas">↑</button>
+              <input type="file" id="input-cas-cards-import" accept=".json,.csv,.txt,.tsv" hidden />
+              <button type="button" id="btn-cas-cards-clear" class="auto-btn hidden">Borrar todo</button>
+            </div>
+          </div>
+          <div id="cas-cards-content" class="cas-cards-content"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE IMPORTACIÓN INTELIGENTE DE CASILLERO -->
+  <div id="cas-import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cas-import-title">
+    <div class="cas-import-dialog">
+      <div class="cas-import-head">
+        <div class="cas-import-title-wrap">
+          <h3 id="cas-import-title" class="cas-import-title">Importar casillero</h3>
+          <span id="cas-import-scope-badge" class="cas-import-badge"></span>
+        </div>
+        <button type="button" id="btn-cas-import-close" class="stats-cas-detail-close" aria-label="Cerrar importador (Esc)" title="Cerrar (Esc)">✕</button>
+      </div>
+
+      <div class="segmented compact-seg cas-import-tabs" role="tablist" aria-label="Origen de importación">
+        <button type="button" class="cas-import-tab-btn active" data-import-tab="text" role="tab">Pegar / Archivo</button>
+        <button type="button" class="cas-import-tab-btn" data-import-tab="other" role="tab">Otro casillero</button>
+      </div>
+
+      <div id="cas-import-pane-text" class="cas-import-pane">
+        <p class="cas-import-hint">
+          Pega desde <strong>Excel, Google Sheets o Notas</strong> (código + palabra, o 1 palabra por línea), o arrastra un archivo <code>.txt</code>, <code>.csv</code> o <code>.json</code>.
+        </p>
+
+        <textarea
+          id="cas-import-textarea"
+          class="cas-import-textarea"
+          rows="7"
+          spellcheck="false"
+          placeholder="Pega aquí tu lista..."
+        ></textarea>
+      </div>
+
+      <div id="cas-import-pane-other" class="cas-import-pane hidden">
+        <p class="cas-import-hint">
+          Trae las palabras desde otro casillero que ya tengas rellenado en la app.
+        </p>
+        <label class="cas-import-other-label">
+          <span>Casillero origen</span>
+          <select id="cas-import-other-select" class="select-input cas-import-other-select"></select>
+        </label>
+      </div>
+
+      <div class="cas-import-bar">
+        <div id="cas-import-text-tools" class="cas-import-bar-left">
+          <button type="button" id="btn-cas-smart-upload" class="auto-btn">Subir archivo…</button>
+          <button type="button" id="btn-cas-smart-example" class="auto-btn">Copiar ejemplo</button>
+          <input type="file" id="input-cas-smart-file" accept=".json,.csv,.txt,.tsv" hidden />
+        </div>
+        <div class="segmented compact-seg cas-import-mode-seg" role="group" aria-label="Modo de importación">
+          <button type="button" class="cas-import-mode-btn active" data-import-mode="empty">Solo vacías</button>
+          <button type="button" class="cas-import-mode-btn" data-import-mode="overwrite">Sobrescribir</button>
+        </div>
+      </div>
+
+      <div id="cas-import-preview" class="cas-import-preview"></div>
+
+      <div class="cas-import-footer">
+        <button type="button" id="btn-cas-import-cancel" class="secondary-btn">Cancelar</button>
+        <button type="button" id="btn-cas-import-apply" class="primary-btn" disabled>Importar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY SEGURO DE ARRASTRAR Y SOLTAR ARCHIVOS -->
+  <div id="cas-drop-overlay" class="cas-drop-overlay hidden" aria-hidden="true">
+    <div class="cas-drop-overlay-box">
+      <div class="cas-drop-overlay-icon">↑</div>
+      <strong>Suelta el archivo para previsualizar la importación</strong>
+      <span>Formatos seguros admitidos: .txt, .csv, .tsv o .json (máx. 2 MB)</span>
+    </div>
+  </div>
+
+  <!-- VENTANA MODAL DE CUENTA Y SINCRONIZACIÓN EN LA NUBE -->
+  <div id="account-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="account-modal">
+      <div class="modal-header">
+        <h2 id="account-modal-title" class="modal-title">Cuenta y sincronización</h2>
+        <button id="btn-close-account" class="secondary-btn compact-btn" type="button">Cerrar <kbd>Esc</kbd></button>
+      </div>
+
+      <div class="account-body">
+        <div id="account-unconfigured-banner" class="account-banner account-banner-info hidden"></div>
+        <div id="account-feedback-banner" class="account-banner hidden"></div>
+
+        <!-- VISTA SIN SESIÓN -->
+        <section id="account-view-signed-out" class="account-section">
+          <p class="account-intro">
+            La cuenta es <strong>opcional</strong>. Synapx funciona siempre en local y sin conexión; inicia sesión solo si quieres sincronizar tu configuración, paneles y casillero entre ordenador y móvil.
+          </p>
+
+          <button type="button" id="btn-account-google" class="account-google-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3a7.17 7.17 0 0 1-10.67-3.77H1.4v3.09A12 12 0 0 0 12 24Z"/>
+              <path fill="#FBBC05" d="M5.39 14.32a7.21 7.21 0 0 1 0-4.64V6.59H1.4a12 12 0 0 0 0 10.82l3.99-3.09Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.4 6.59l3.99 3.09A7.16 7.16 0 0 1 12 4.75Z"/>
+            </svg>
+            <span>Continuar con Google</span>
+          </button>
+
+          <div class="account-divider"><span>o con correo y contraseña</span></div>
+
+          <form id="account-password-form" class="account-form" novalidate>
+            <label class="group-label" for="input-account-pass-email">Correo electrónico</label>
+            <input
+              type="email"
+              id="input-account-pass-email"
+              class="text-input account-input"
+              placeholder="tu@correo.com"
+              autocomplete="email"
+              required
+            />
+            <label class="group-label" for="input-account-password">Contraseña</label>
+            <input
+              type="password"
+              id="input-account-password"
+              class="text-input account-input"
+              placeholder="Mínimo 6 caracteres"
+              autocomplete="current-password"
+              minlength="6"
+              required
+            />
+            <div class="account-pass-actions">
+              <button type="submit" id="btn-account-pass-signin" class="primary-btn compact-btn">
+                Iniciar sesión
+              </button>
+              <button type="button" id="btn-account-pass-signup" class="secondary-btn compact-btn">
+                Crear cuenta
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- VISTA CON SESIÓN -->
+        <section id="account-view-signed-in" class="account-section hidden">
+          <div class="account-profile-card">
+            <div class="account-profile-row">
+              <div class="account-profile-identity">
+                <span class="group-label">Sesión activa</span>
+                <strong id="account-user-email" class="account-email">—</strong>
+              </div>
+            </div>
+
+            <div class="account-sync-meta">
+              <div class="account-sync-meta-row">
+                <span class="subtle">Estado</span>
+                <span id="account-sync-state-text" class="account-sync-pill status-synced">Sincronizado</span>
+              </div>
+              <div class="account-sync-meta-row">
+                <span class="subtle">Última sincronización</span>
+                <span id="account-last-sync" class="account-last-sync">Todavía sin sincronizar</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESOLUCIÓN DE CONFLICTO / PRIMERA SINCRONIZACIÓN -->
+          <div id="account-conflict-box" class="account-conflict-box hidden">
+            <strong class="account-conflict-title">Elige qué copia conservar</strong>
+            <p id="account-conflict-text" class="account-conflict-text"></p>
+            <p id="account-conflict-meta" class="account-conflict-meta"></p>
+            <div class="account-conflict-actions">
+              <button type="button" id="btn-conflict-upload" class="primary-btn compact-btn">
+                Subir datos de este dispositivo a la nube
+              </button>
+              <button type="button" id="btn-conflict-download" class="secondary-btn compact-btn">
+                Descargar datos de la nube a este dispositivo
+              </button>
+            </div>
+          </div>
+
+          <div class="account-footer-actions">
+            <button type="button" id="btn-account-sync-now" class="primary-btn compact-btn">
+              Sincronizar ahora
+            </button>
+            <button type="button" id="btn-account-signout" class="danger-outline-btn">
+              Cerrar sesión
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- VENTANA MODAL DE ESTADÍSTICAS (MODO LENTO / CON RESPUESTA) -->
+  <div id="stats-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title">
+    <div class="stats-modal">
+      <div class="modal-header cas-modal-header">
+        <h2 id="stats-modal-title" class="modal-title">Estadísticas</h2>
+
+        <div class="discipline-tabs cas-header-tabs">
+          <button type="button" class="stats-disc-btn active" data-stats-disc-group="numbers">Números</button>
+          <button type="button" class="stats-disc-btn disabled" disabled title="Disponible en Fase 2">Figuras</button>
+          <button type="button" class="stats-disc-btn disabled" disabled title="Disponible en Fase 2">Matrices</button>
+          <button type="button" class="stats-disc-btn" data-stats-disc-group="cards" data-stats-disc="cards">Cartas</button>
+        </div>
+
+        <button id="btn-close-stats" class="secondary-btn compact-btn" type="button">Cerrar <kbd>Esc</kbd></button>
+      </div>
+
+      <div class="cas-top-bar stats-top-bar">
+        <div id="stats-num-sys-bar" class="segmented compact-seg">
+          <button type="button" class="stats-num-sys-btn" data-stats-disc="binaries">Binario</button>
+          <button type="button" class="stats-num-sys-btn active" data-stats-disc="decimals">Decimal</button>
+          <button type="button" class="stats-num-sys-btn" data-stats-disc="hex">Hex</button>
+        </div>
+
+        <div class="discipline-tabs stats-view-tabs" role="tablist" aria-label="Secciones de estadísticas">
+          <button type="button" class="stats-tab-btn active" data-stats-tab="casillero" role="tab">Estudio</button>
+          <button type="button" class="stats-tab-btn" data-stats-tab="overview" role="tab">Evolución</button>
+          <button type="button" class="stats-tab-btn" data-stats-tab="elements" role="tab">Números</button>
+          <button type="button" class="stats-tab-btn" data-stats-tab="log" role="tab">Registro</button>
+        </div>
+      </div>
+
+      <div class="stats-filters-bar">
+        <div class="segmented compact-seg stats-range-seg">
+          <button type="button" class="stats-range-btn" data-range="7">7 días</button>
+          <button type="button" class="stats-range-btn" data-range="30">30 días</button>
+          <button type="button" class="stats-range-btn active" data-range="all">Todo</button>
+        </div>
+
+        <div class="stats-select-group">
+          <label class="stats-filter-label" for="stats-filter-duration">Tiempo</label>
+          <select id="stats-filter-duration" class="select-input compact-select"></select>
+        </div>
+
+        <div class="stats-select-group">
+          <label class="stats-filter-label" for="stats-filter-length">Longitud</label>
+          <select id="stats-filter-length" class="select-input compact-select"></select>
+        </div>
+      </div>
+
+      <div class="stats-body">
+        <div id="stats-limit-banner" class="account-banner account-banner-warning hidden">
+          Has alcanzado el límite de <strong>10.000 intentos</strong> guardados. A partir de ahora, los nuevos intentos sustituirán automáticamente a los más antiguos (puedes exportar una copia <code>.json</code> si quieres conservarlos).
+        </div>
+        <div id="stats-empty-state" class="stats-empty-state hidden">
+          <strong class="stats-empty-title">Aún no hay intentos registrados</strong>
+          <p class="subtle">
+            Las estadísticas guardan automáticamente la información respectiva a cada respuesta en Modo Lento, incluyendo precisión, longitud, tiempo de exposición y qué números aciertas o fallas más.
+          </p>
+        </div>
+
+        <!-- 1. EVOLUCIÓN Y CONSISTENCIA -->
+        <section id="stats-view-overview" class="stats-view">
+          <div id="stats-kpi-grid" class="stats-kpi-grid"></div>
+
+          <div class="stats-card">
+            <div class="stats-card-head">
+              <div>
+                <h3 class="stats-card-title">Progreso en el tiempo</h3>
+                <span id="stats-chart-subtitle" class="subtle"></span>
+              </div>
+              <div class="segmented compact-seg">
+                <button type="button" class="stats-metric-btn active" data-metric="accuracy">Precisión %</button>
+                <button type="button" class="stats-metric-btn" data-metric="hits">Aciertos</button>
+              </div>
+            </div>
+            <div id="stats-chart-wrap" class="stats-chart-wrap"></div>
+            <div id="stats-chart-caption" class="stats-chart-caption"></div>
+          </div>
+
+          <div class="stats-card">
+            <div class="stats-card-head">
+              <div>
+                <h3 class="stats-card-title">Consistencia por configuración</h3>
+                <span class="subtle">Aciertos medios y porcentaje de perfectos para cada combinación de dígitos y tiempo</span>
+              </div>
+            </div>
+            <div class="stats-table-wrap">
+              <table class="stats-table">
+                <thead>
+                  <tr>
+                    <th>Configuración</th>
+                    <th>Intentos</th>
+                    <th>Precisión media</th>
+                    <th>Perfectos</th>
+                    <th>Tendencia</th>
+                  </tr>
+                </thead>
+                <tbody id="stats-combos-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ANÁLISIS DE NÚMEROS / ELEMENTOS -->
+        <section id="stats-view-elements" class="stats-view hidden">
+          <div class="stats-elements-toolbar">
+            <div class="segmented compact-seg">
+              <button type="button" class="stats-gran-btn active" data-gran="2">Grupos de 2</button>
+              <button type="button" class="stats-gran-btn" data-gran="3">Grupos de 3</button>
+              <button type="button" class="stats-gran-btn" data-gran="1">Dígitos (0–9)</button>
+            </div>
+
+            <div class="stats-select-group">
+              <label class="stats-filter-label" for="stats-min-seen">Mín. apariciones</label>
+              <select id="stats-min-seen" class="select-input compact-select">
+                <option value="1" selected>≥ 1</option>
+                <option value="2">≥ 2</option>
+                <option value="3">≥ 3</option>
+                <option value="5">≥ 5</option>
+              </select>
+            </div>
+
+            <input
+              type="text"
+              id="stats-elements-search"
+              class="text-input stats-search-input"
+              placeholder="Buscar número o palabra..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="stats-split-grid">
+            <div class="stats-card">
+              <div class="stats-card-head">
+                <div>
+                  <h3 class="stats-card-title stats-title-danger">Más fallados (a reforzar)</h3>
+                  <span id="stats-worst-sub" class="subtle">Números con menor tasa de acierto</span>
+                </div>
+                <button type="button" id="btn-stats-drill-worst" class="outline-btn stats-drill-btn">
+                  Entrenar estos
+                </button>
+              </div>
+              <div id="stats-worst-list" class="stats-rank-list"></div>
+            </div>
+
+            <div class="stats-card">
+              <div class="stats-card-head">
+                <div>
+                  <h3 class="stats-card-title stats-title-success">Más dominados</h3>
+                  <span id="stats-best-sub" class="subtle">Números con mayor tasa de acierto</span>
+                </div>
+              </div>
+              <div id="stats-best-list" class="stats-rank-list"></div>
+            </div>
+          </div>
+
+          <div class="stats-card">
+            <div class="stats-card-head">
+              <div>
+                <h3 class="stats-card-title">Todos los elementos practicados</h3>
+                <span id="stats-all-count" class="subtle"></span>
+              </div>
+            </div>
+            <div id="stats-all-elements" class="stats-all-grid"></div>
+          </div>
+        </section>
+
+        <!-- 3. REGISTRO DE INTENTOS -->
+        <section id="stats-view-log" class="stats-view hidden">
+          <div class="stats-log-head">
+            <span id="stats-log-count" class="subtle"></span>
+            <button type="button" id="btn-stats-clear" class="cas-clear-all-btn">Borrar estadísticas</button>
+          </div>
+          <div id="stats-log-list" class="stats-log-list"></div>
+        </section>
+
+        <!-- 4. RECONOCIMIENTO DEL CASILLERO (MODO FLASH) -->
+        <section id="stats-view-casillero" class="stats-view hidden">
+          <div class="stats-cas-toolbar">
+            <div class="stats-cas-top-row">
+              <select id="stats-cas-format" class="select-input compact-select stats-cas-format-select" aria-label="Formato de agrupación"></select>
+              <button type="button" id="btn-stats-cas-clear" class="cas-clear-all-btn hidden">Reiniciar tiempos</button>
+            </div>
+            <div id="stats-cas-drill-group" class="stats-cas-drill-pill hidden" role="group" title="Rueda del ratón para ajustar la cantidad (Shift: ±5)">
+              <button type="button" id="btn-stats-cas-drill" class="stats-cas-drill-btn">Estudiar</button>
+              <form class="num-input-form" onsubmit="return false">
+                <input
+                  type="number"
+                  id="stats-cas-drill-count"
+                  class="stats-cas-drill-inline-input"
+                  min="3"
+                  max="504"
+                  step="1"
+                  value="12"
+                  inputmode="numeric"
+                  enterkeyhint="done"
+                  title="Pulsa o usa la rueda del ratón para cambiar la cantidad (mín. 3)"
+                  aria-label="Cantidad de códigos más lentos"
+                />
+              </form>
+              <button type="button" id="btn-stats-cas-drill-tail" class="stats-cas-drill-btn">más lentos</button>
+            </div>
+          </div>
+
+          <div id="stats-cas-empty" class="stats-empty-state hidden">
+            <strong class="stats-empty-title">Aún no hay flashes del modo Estudio</strong>
+            <p class="subtle">
+              Selecciona el modo <strong>Estudio</strong> en los ajustes de entrenamiento y practica tus agrupaciones para ver aquí los códigos más lentos y tu tiempo medio de reacción.
+            </p>
+          </div>
+
+          <div id="stats-cas-content" class="stats-cas-content">
+            <div class="stats-card">
+              <div class="stats-card-head stats-cas-list-head">
+                <h3 class="stats-card-title">Códigos practicados</h3>
+                <div class="stats-cas-list-tools">
+                  <input
+                    type="text"
+                    id="stats-cas-search"
+                    class="text-input groups-search-input stats-cas-search"
+                    placeholder="Buscar palabra o rango..."
+                    autocomplete="off"
+                    aria-label="Buscar códigos, rangos o palabras"
+                  />
+                  <button
+                    type="button"
+                    id="btn-stats-cas-active-only"
+                    class="outline-btn stats-cas-active-only"
+                    aria-pressed="false"
+                    title="Mostrar solo elementos permitidos en los ajustes actuales"
+                  >Solo activos</button>
+                </div>
+              </div>
+              <div id="stats-cas-all" class="stats-cas-grid"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENÚ CONTEXTUAL DEL EDITOR DE PANEL LIBRE -->
+  <div id="editor-context-menu" class="editor-context-menu hidden" role="menu"></div>
+
+  <!-- PRE-HIDRATACIÓN SÍNCRONA ANTES DEL PRIMER PINTADO (EVITA SALTOS Y FLASHES) -->
+  <script>
+    (function () {
+      try {
+        var rawDb = localStorage.getItem('synapx_db_config');
+        var raw = localStorage.getItem('synapx_boot_cache_v1');
+        var cfg = null;
+        if (rawDb) {
+          cfg = JSON.parse(rawDb);
+        } else if (raw) {
+          var cached = JSON.parse(raw);
+          cfg = cached && cached.config;
+        }
+        if (!cfg || typeof cfg !== 'object') return;
+
+        var isLight = cfg.theme === 'light';
+        var btnTheme = document.getElementById('btn-toggle-theme');
+        if (btnTheme) {
+          btnTheme.innerHTML = isLight
+            ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+            : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+        }
+
+        var disc = (cfg.discipline === 'binaries' || cfg.discipline === 'hex' || cfg.discipline === 'cards') ? cfg.discipline : 'decimals';
+        var isDec = disc === 'decimals';
+        var isBin = disc === 'binaries';
+        var isHex = disc === 'hex';
+        var isCards = disc === 'cards';
+
+        document.querySelectorAll('.tab-btn:not(.disabled)').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.discipline === (isCards ? 'cards' : 'numbers'));
+        });
+        document.querySelectorAll('.num-sys-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.numSys === disc);
+        });
+        document.querySelectorAll('.seg-btn[data-mode]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.mode === cfg.mode);
+        });
+        document.body.classList.toggle('casillero-mode', cfg.mode === 'casillero');
+        document.body.classList.toggle('cards-discipline', isCards);
+        var btnMobHist = document.getElementById('btn-mobile-history');
+        if (btnMobHist) btnMobHist.classList.toggle('hidden', cfg.mode !== 'fast');
+
+        var slot = cfg.activeTimeSlotByDiscipline && cfg.activeTimeSlotByDiscipline[disc];
+        if (slot !== '1' && slot !== '4' && slot !== 'custom') {
+          slot = cfg.duration === 1 ? '1' : cfg.duration === 4 ? '4' : 'custom';
+        }
+        var timeRow = document.getElementById('time-controls-row');
+        if (timeRow) timeRow.classList.toggle('is-cards-time', isCards);
+        var isDiscManual = isCards
+          ? Boolean((cfg.manualExposureByDiscipline && cfg.manualExposureByDiscipline.cards != null) ? cfg.manualExposureByDiscipline.cards : cfg.cardManualExposure)
+          : Boolean(cfg.manualExposureByDiscipline && cfg.manualExposureByDiscipline[disc]);
+        document.querySelectorAll('.preset-btn[data-time]').forEach(function (b) {
+          var t = b.dataset.time;
+          if (t === 'manual') {
+            b.classList.remove('hidden');
+            b.classList.toggle('active', isDiscManual);
+          } else {
+            b.classList.toggle('hidden', isCards);
+            b.classList.toggle('active', !isCards && !isDiscManual && t === slot);
+          }
+        });
+        var customWrap = document.getElementById('custom-time-wrap');
+        if (customWrap) customWrap.classList.toggle('active', isCards ? !isDiscManual : (!isDiscManual && slot === 'custom'));
+        var inputTime = document.getElementById('input-time');
+        if (inputTime && cfg.duration != null) inputTime.value = cfg.duration;
+
+        var secNumSys = document.getElementById('section-number-system');
+        var secCardsTop = document.getElementById('section-cards-top');
+        var secCards = document.getElementById('section-cards');
+        var secDec = document.getElementById('section-decimals');
+        var secBin = document.getElementById('section-binaries');
+        var secHex = document.getElementById('section-hex');
+        if (secNumSys) secNumSys.classList.toggle('hidden', isCards);
+        if (secCardsTop) secCardsTop.classList.toggle('hidden', !isCards);
+        if (secCards) secCards.classList.toggle('hidden', !isCards);
+        if (secDec) secDec.classList.toggle('hidden', !isDec);
+        if (secBin) secBin.classList.toggle('hidden', !isBin);
+        if (secHex) secHex.classList.toggle('hidden', !isHex);
+
+        if (isCards) {
+          var cardColors = Number(cfg.cardColorMode) === 2 ? 2 : 4;
+          document.querySelectorAll('.card-color-btn').forEach(function (b) {
+            b.classList.toggle('active', Number(b.dataset.cardColors) === cardColors);
+          });
+          var cardStudy = (cfg.cardStudyTarget === 'ranks' || cfg.cardStudyTarget === 'suits') ? cfg.cardStudyTarget : 'cards';
+          document.querySelectorAll('.card-study-btn').forEach(function (b) {
+            b.classList.toggle('active', b.dataset.cardStudy === cardStudy);
+          });
+          var inputCardsLen = document.getElementById('input-cards-length');
+          if (inputCardsLen && cfg.cardCount != null) inputCardsLen.value = cfg.cardCount;
+          var inputCardsDecks = document.getElementById('input-cards-decks');
+          var decksCnt = Math.max(1, Math.min(20, Number(cfg.cardDecks) || 1));
+          if (inputCardsDecks) inputCardsDecks.value = decksCnt;
+          var cardNoRepeat = cfg.cardNoRepeat !== false;
+          var repeatToggle = document.getElementById('cards-repeat-toggle');
+          if (repeatToggle) {
+            repeatToggle.title = cardNoRepeat ? 'No se repiten cartas' : 'Se pueden repetir cartas';
+          }
+          document.querySelectorAll('.cards-repeat-btn').forEach(function (b) {
+            var selected = (b.dataset.cardsNoRepeat === 'true') === cardNoRepeat;
+            b.classList.toggle('active', selected);
+            b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+          });
+          var cardGrp = [1, 2, 3, 4].indexOf(Number(cfg.cardGrouping)) !== -1 ? Number(cfg.cardGrouping) : 2;
+          document.querySelectorAll('.cards-group-btn').forEach(function (b) {
+            b.classList.toggle('active', Number(b.dataset.cardGroup) === cardGrp);
+          });
+          var btnCardsEditor = document.getElementById('btn-open-cards-editor');
+          if (btnCardsEditor) btnCardsEditor.classList.toggle('has-custom-filter', Boolean(cfg.cardPanelFree));
+          var isEstudioCards = cfg.mode === 'casillero';
+          var poolTitle = document.getElementById('cards-pool-title');
+          var suitsWrap = document.getElementById('cards-side-suits-wrap');
+          var ranksWrap = document.getElementById('cards-side-ranks-wrap');
+          if (poolTitle) {
+            poolTitle.textContent =
+              isEstudioCards && cardStudy === 'ranks'
+                ? 'Números permitidos'
+                : isEstudioCards && cardStudy === 'suits'
+                  ? 'Palos permitidos'
+                  : 'Cartas permitidas';
+          }
+          if (suitsWrap) suitsWrap.classList.toggle('hidden', isEstudioCards && cardStudy === 'ranks');
+          if (ranksWrap) ranksWrap.classList.toggle('hidden', isEstudioCards && cardStudy === 'suits');
+          var suitsLabelEl = document.getElementById('cards-side-suits-label');
+          var ranksLabelEl = document.getElementById('cards-side-ranks-label');
+          if (suitsLabelEl) suitsLabelEl.classList.toggle('hidden', isEstudioCards && cardStudy === 'suits');
+          if (ranksLabelEl) ranksLabelEl.classList.toggle('hidden', isEstudioCards && cardStudy === 'ranks');
+          var suitsPoolEl = document.getElementById('cards-suits-pool');
+          var ranksPoolEl = document.getElementById('cards-ranks-pool');
+          if (!window.SynapxCardSuits) {
+            (function () {
+              var PATHS = {
+                S: 'M12 2.2C9.4 6.1 4.4 9.5 4.4 13.7c0 2.4 1.8 4.1 4 4.1 1.3 0 2.4-.6 3.1-1.5-.2 2.1-.9 3.6-2.6 4.7h6.2c-1.7-1.1-2.4-2.6-2.6-4.7.7.9 1.8 1.5 3.1 1.5 2.2 0 4-1.7 4-4.1 0-4.2-5-7.6-7.6-11.5z',
+                H: 'M12 21.3C10.2 18.9 3.5 14.2 3.5 8.5c0-2.8 2-4.8 4.6-4.8 1.8 0 3.2 1.1 3.9 3.6.7-2.5 2.1-3.6 3.9-3.6 2.6 0 4.6 2 4.6 4.8 0 5.7-6.7 10.4-8.5 12.8z',
+                D: 'M12 2.2Q15.1 7.6 19.3 12 15.1 16.4 12 21.8 8.9 16.4 4.7 12 8.9 7.6 12 2.2z',
+                C: 'M12 2.8c-2 0-3.6 1.6-3.6 3.6 0 .8.3 1.5.7 2.1-.4-.1-.8-.2-1.2-.2-2.1 0-3.8 1.7-3.8 3.8s1.7 3.8 3.8 3.8c1.3 0 2.4-.6 3.1-1.6-.2 2.1-.9 3.6-2.5 4.7h7c-1.6-1.1-2.3-2.6-2.5-4.7.7 1 1.8 1.6 3.1 1.6 2.1 0 3.8-1.7 3.8-3.8s-1.7-3.8-3.8-3.8c-.4 0-.8.1-1.2.2.4-.6.7-1.3.7-2.1 0-2-1.6-3.6-3.6-3.6z'
+              };
+              var IMG_CACHE = Object.create(null);
+              var BOUNDS_CACHE = Object.create(null);
+              var hexColor = function (sid, cm) {
+                var lt = document.documentElement.getAttribute('data-theme') === 'light';
+                if (Number(cm) === 4) {
+                  if (sid === 'H') return lt ? '#dc2626' : '#f87171';
+                  if (sid === 'D') return lt ? '#0284c7' : '#38bdf8';
+                  if (sid === 'C') return lt ? '#059669' : '#34d399';
+                  return lt ? '#0f172a' : '#e2e8f0';
+                }
+                return (sid === 'H' || sid === 'D') ? (lt ? '#dc2626' : '#f87171') : (lt ? '#0f172a' : '#e2e8f0');
+              };
+              var measureBounds = function (sid, path) {
+                if (BOUNDS_CACHE[sid]) return BOUNDS_CACHE[sid];
+                var mSize = 256;
+                var mc = document.createElement('canvas');
+                mc.width = mSize;
+                mc.height = mSize;
+                var mctx = mc.getContext('2d', { willReadFrequently: true });
+                if (!mctx || typeof Path2D === 'undefined') return null;
+                mctx.scale(mSize / 24, mSize / 24);
+                mctx.fillStyle = '#ffffff';
+                mctx.fill(new Path2D(path));
+                var px = mctx.getImageData(0, 0, mSize, mSize).data;
+                var minX = mSize, minY = mSize, maxX = -1, maxY = -1;
+                for (var y = 0; y < mSize; y++) {
+                  var rowOff = y * mSize * 4;
+                  for (var x = 0; x < mSize; x++) {
+                    if (px[rowOff + x * 4 + 3] > 16) {
+                      if (x < minX) minX = x;
+                      if (x > maxX) maxX = x;
+                      if (y < minY) minY = y;
+                      if (y > maxY) maxY = y;
+                    }
+                  }
+                }
+                if (maxX < minX || maxY < minY) return null;
+                var inv = 24 / mSize;
+                var b = { minX: minX * inv, maxX: (maxX + 1) * inv, minY: minY * inv, maxY: (maxY + 1) * inv };
+                BOUNDS_CACHE[sid] = b;
+                return b;
+              };
+              var getDataUrl = function (sid, colorMode) {
+                var path = PATHS[sid];
+                if (!path) return '';
+                var lt = document.documentElement.getAttribute('data-theme') === 'light';
+                var cm = Number(colorMode) === 4 ? 4 : 2;
+                var key = (lt ? 'L' : 'D') + ':' + cm + ':' + sid;
+                if (IMG_CACHE[key]) return IMG_CACHE[key];
+                try {
+                  var size = 256;
+                  var canvas = document.createElement('canvas');
+                  canvas.width = size;
+                  canvas.height = size;
+                  var ctx = canvas.getContext('2d');
+                  if (!ctx || typeof Path2D === 'undefined') return '';
+                  var col = hexColor(sid, cm);
+                  var b = measureBounds(sid, path);
+                  if (b) {
+                    var bw = b.maxX - b.minX;
+                    var bh = b.maxY - b.minY;
+                    var sc = Math.min(208 / bh, 220 / bw);
+                    ctx.translate(size / 2, size / 2);
+                    ctx.scale(sc, sc);
+                    ctx.translate(-(b.minX + b.maxX) / 2, -(b.minY + b.maxY) / 2);
+                  } else {
+                    ctx.scale(size / 24, size / 24);
+                  }
+                  ctx.fillStyle = col;
+                  ctx.shadowColor = col;
+                  ctx.shadowBlur = 1.6;
+                  ctx.fill(new Path2D(path));
+                  var url = canvas.toDataURL('image/png');
+                  IMG_CACHE[key] = url;
+                  return url;
+                } catch (e) {
+                  return '';
+                }
+              };
+              var renderIconHTML = function (sid, colorMode) {
+                var cm = Number(colorMode) === 4 ? 4 : 2;
+                var url = getDataUrl(sid, cm);
+                if (url) {
+                  return '<img class="card-suit-svg" src="' + url + '" data-suit="' + sid + '" data-cm="' + cm + '" alt="" aria-hidden="true" draggable="false" />';
+                }
+                var p = PATHS[sid] || '';
+                return p ? '<svg class="card-suit-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + p + '"/></svg>' : '';
+              };
+              var refreshTheme = function () {
+                document.querySelectorAll('img.card-suit-svg[data-suit]').forEach(function (img) {
+                  var sid = img.getAttribute('data-suit');
+                  var cm = Number(img.getAttribute('data-cm')) === 4 ? 4 : 2;
+                  var url = getDataUrl(sid, cm);
+                  if (url && img.getAttribute('src') !== url) img.setAttribute('src', url);
+                });
+              };
+              window.SynapxCardSuits = {
+                PATHS: PATHS,
+                getDataUrl: getDataUrl,
+                renderIconHTML: renderIconHTML,
+                refreshTheme: refreshTheme
+              };
+            })();
+          }
+          var bootSuitIcon = function (sid, cls) {
+            return '<span class="card-suit ' + cls + '">' + window.SynapxCardSuits.renderIconHTML(sid, cardColors) + '</span>';
+          };
+          var CS = [
+            { id: 'S', cls: 'card-suit-dark' },
+            { id: 'H', cls: 'card-suit-red' },
+            { id: 'D', cls: cardColors === 4 ? 'card-suit-blue' : 'card-suit-red' },
+            { id: 'C', cls: cardColors === 4 ? 'card-suit-green' : 'card-suit-dark' }
+          ];
+          try {
+            var rawBits = localStorage.getItem('synapx_card_suit_bits');
+            var sBits = rawBits ? JSON.parse(rawBits) : null;
+            if (sBits && typeof sBits === 'object') {
+              CS.sort(function (a, b) {
+                var va = parseInt(sBits[a.id] || '00', 2);
+                var vb = parseInt(sBits[b.id] || '00', 2);
+                return va !== vb ? va - vb : 0;
+              });
+            }
+          } catch (e) {}
+          var CR = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+          var cSubKey = (!isEstudioCards || cardStudy === 'cards')
+            ? 'cards52'
+            : cardStudy === 'ranks'
+              ? (Number(cfg.cardRankUnitSize) === 2 ? 'ranks169' : 'ranks13')
+              : ({ 1: 'suits4', 2: 'suits16', 3: 'suits64', 4: 'suits256' }[Number(cfg.cardSuitUnitSize)] || 'suits4');
+          var cFieldMap = {
+            cards52: 'allowedCards',
+            ranks13: 'allowedCardRanks',
+            ranks169: 'allowedCardRankPairs',
+            suits4: 'allowedCardSuits',
+            suits16: 'allowedCardSuitPairs',
+            suits64: 'allowedCardSuitTriples',
+            suits256: 'allowedCardSuitQuads'
+          };
+          var cTotalMap = { cards52: 52, ranks13: 13, ranks169: 169, suits4: 4, suits16: 16, suits64: 64, suits256: 256 };
+          var cAllowedArr = Array.isArray(cfg[cFieldMap[cSubKey]]) ? cfg[cFieldMap[cSubKey]] : null;
+          var btnCardsGroups = document.getElementById('btn-cards-groups-settings');
+          if (btnCardsGroups) {
+            btnCardsGroups.classList.toggle('has-custom-filter', Boolean(cAllowedArr && cAllowedArr.length < cTotalMap[cSubKey]));
+          }
+          if (suitsPoolEl && (!isEstudioCards || cardStudy !== 'ranks')) {
+            var suitTotalRelated = cSubKey === 'cards52' ? 13 : (cSubKey === 'suits4' ? 1 : cSubKey === 'suits16' ? 7 : cSubKey === 'suits64' ? 37 : 175);
+            suitsPoolEl.innerHTML = CS.map(function (s) {
+              var isAct = true;
+              var isPart = false;
+              if (cAllowedArr) {
+                var cntS = 0;
+                for (var si = 0; si < cAllowedArr.length; si++) {
+                  var itemS = String(cAllowedArr[si]);
+                  if (cSubKey === 'cards52' ? itemS.slice(-1) === s.id : itemS.indexOf(s.id) !== -1) cntS++;
+                }
+                isAct = cntS > 0;
+                isPart = cntS > 0 && cntS < suitTotalRelated;
+              }
+              return '<button type="button" class="digit-toggle cards-suit-toggle' + (isAct ? ' active' : '') + (isPart ? ' partial' : '') + '">' + bootSuitIcon(s.id, s.cls) + '</button>';
+            }).join('');
+          }
+          if (ranksPoolEl && (!isEstudioCards || cardStudy !== 'suits')) {
+            var rankTotalRelated = cSubKey === 'cards52' ? 4 : (cSubKey === 'ranks13' ? 1 : 25);
+            ranksPoolEl.innerHTML = CR.map(function (r) {
+              var isActR = true;
+              var isPartR = false;
+              if (cAllowedArr) {
+                var cntR = 0;
+                for (var ri = 0; ri < cAllowedArr.length; ri++) {
+                  var itemR = String(cAllowedArr[ri]);
+                  var matchR = cSubKey === 'cards52'
+                    ? itemR.slice(0, -1) === r
+                    : cSubKey === 'ranks13'
+                      ? itemR === r
+                      : (itemR.split('|')[0] === r || itemR.split('|')[1] === r);
+                  if (matchR) cntR++;
+                }
+                isActR = cntR > 0;
+                isPartR = cntR > 0 && cntR < rankTotalRelated;
+              }
+              return '<button type="button" class="digit-toggle cards-rank-toggle' + (isActR ? ' active' : '') + (isPartR ? ' partial' : '') + '">' + r + '</button>';
+            }).join('');
+          }
+        }
+
+        // Decimales
+        var inputDecLen = document.getElementById('input-dec-length');
+        if (inputDecLen && cfg.decimalLength != null) inputDecLen.value = cfg.decimalLength;
+        var decFreeMode = cfg.decimalGrouping === 'free';
+        var decBlock = Number(cfg.decimalFreeBlockSize) || 2;
+        var decCols = [1, 2, 3].indexOf(Number(cfg.decimalCols)) !== -1
+          ? Number(cfg.decimalCols)
+          : (decFreeMode ? decBlock : (Number(cfg.decimalGrouping) || 2));
+        var decRows = [1, 2, 3].indexOf(Number(cfg.decimalRows)) !== -1 ? Number(cfg.decimalRows) : 1;
+        document.querySelectorAll('.dec-cols-btn').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.cols) === decCols);
+        });
+        document.querySelectorAll('.dec-rows-btn').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.rows) === decRows);
+        });
+        var btnDecEditor = document.getElementById('btn-open-dec-editor');
+        if (btnDecEditor) btnDecEditor.classList.toggle('has-custom-filter', decFreeMode);
+
+        var decPoolEl = document.getElementById('dec-pool-container');
+        var activeDecCols = decFreeMode ? decBlock : decCols;
+        var activeDecRows = decFreeMode ? (Number(cfg.decimalFreeRows) || decRows) : decRows;
+        var activeDecTotal = activeDecCols * activeDecRows;
+        var decGroupKey = activeDecCols + 'x' + activeDecRows;
+        var decCustomGroups = null;
+        if (activeDecTotal <= 3) {
+          if (activeDecRows === 1) {
+            decCustomGroups = cfg.allowedDecimalGroupsBySize && Array.isArray(cfg.allowedDecimalGroupsBySize[activeDecCols])
+              ? cfg.allowedDecimalGroupsBySize[activeDecCols]
+              : null;
+          } else {
+            decCustomGroups = cfg.allowedDecimalGroupsByKey && Array.isArray(cfg.allowedDecimalGroupsByKey[decGroupKey])
+              ? cfg.allowedDecimalGroupsByKey[decGroupKey]
+              : null;
+          }
+        }
+        var btnDecGroups = document.getElementById('btn-dec-groups-settings');
+        if (btnDecGroups) btnDecGroups.classList.toggle('has-custom-filter', decCustomGroups !== null);
+        if (decPoolEl) {
+          var allowedDec = Array.isArray(cfg.allowedDecimals) ? cfg.allowedDecimals : [0,1,2,3,4,5,6,7,8,9];
+          var totalDecWith = Math.pow(10, activeDecTotal) - Math.pow(9, activeDecTotal);
+          var decHtml = '';
+          for (var d = 0; d <= 9; d++) {
+            var isDecAct = allowedDec.indexOf(d) !== -1;
+            var isDecPart = false;
+            if (isDecAct && decCustomGroups !== null) {
+              var ds = String(d);
+              var cntD = 0;
+              for (var di = 0; di < decCustomGroups.length; di++) {
+                if (decCustomGroups[di].indexOf(ds) !== -1) cntD++;
+              }
+              isDecPart = cntD > 0 && cntD < totalDecWith;
+            }
+            decHtml += '<button type="button" class="digit-toggle' + (isDecAct ? ' active' : '') + (isDecPart ? ' partial' : '') + '">' + d + '</button>';
+          }
+          decPoolEl.innerHTML = decHtml;
+        }
+
+        // Binarios
+        var binLen = Number(cfg.binaryLength) || (Number(cfg.binaryChainCount) ? Number(cfg.binaryChainCount) * (Number(cfg.binaryBitLength) || 3) : 12);
+        var binCols = Number(cfg.binaryCols) || 3;
+        var binRows = Number(cfg.binaryRows) || 1;
+        var binFreeMode = cfg.binaryGrouping === 'free';
+        var binBlock = Number(cfg.binaryFreeBlockSize) || 3;
+        var inputBinLen = document.getElementById('input-bin-length');
+        if (inputBinLen) inputBinLen.value = binLen;
+        document.querySelectorAll('.bin-cols-btn').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.cols) === binCols);
+        });
+        document.querySelectorAll('.bin-rows-btn').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.rows) === binRows);
+        });
+        var btnBinEditor = document.getElementById('btn-open-bin-editor');
+        if (btnBinEditor) btnBinEditor.classList.toggle('has-custom-filter', binFreeMode);
+
+        if (isBin) {
+          var bits = binFreeMode ? binBlock : binCols;
+          var activeBinRows = binFreeMode ? (Number(cfg.binaryFreeRows) || binRows) : binRows;
+          var binGroupKey = bits + 'x' + activeBinRows;
+          var binCustomGroups =
+            cfg.allowedBinaryGroupsByBits && Array.isArray(cfg.allowedBinaryGroupsByBits[binGroupKey])
+              ? cfg.allowedBinaryGroupsByBits[binGroupKey]
+              : null;
+          var btnBinGroups = document.getElementById('btn-bin-groups-settings');
+          if (btnBinGroups) btnBinGroups.classList.toggle('has-custom-filter', binCustomGroups !== null);
+          var binPoolEl = document.getElementById('bin-pool-container');
+          var totalBin = 1 << bits;
+          var activeBinList = (cfg.allowedBinariesByBits && cfg.allowedBinariesByBits[bits]) || [];
+          var activeBinSet = Object.create(null);
+          for (var bi = 0; bi < activeBinList.length; bi++) activeBinSet[activeBinList[bi]] = true;
+          var totalBinWith = Math.pow(totalBin, activeBinRows) - Math.pow(totalBin - 1, activeBinRows);
+          if (binPoolEl) {
+            var binHtml = '';
+            for (var n = 0; n < totalBin; n++) {
+              var binStr = n.toString(2).padStart(bits, '0');
+              var isBinAct = Boolean(activeBinSet[binStr]);
+              var isBinPart = false;
+              if (isBinAct && binCustomGroups !== null) {
+                var cntB = 0;
+                for (var gi = 0; gi < binCustomGroups.length; gi++) {
+                  var grp = binCustomGroups[gi];
+                  for (var pos = 0; pos < grp.length; pos += bits) {
+                    if (grp.slice(pos, pos + bits) === binStr) {
+                      cntB++;
+                      break;
+                    }
+                  }
+                }
+                isBinPart = cntB > 0 && cntB < totalBinWith;
+              }
+              binHtml += '<button type="button" class="binary-chip' + (isBinAct ? ' active' : '') + (isBinPart ? ' partial' : '') + '"><span class="bin-str">' + binStr + '</span></button>';
+            }
+            binPoolEl.innerHTML = binHtml;
+          }
+        }
+
+        // Hexadecimal
+        var hexLen = Number(cfg.hexLength) || 12;
+        var hexCols = [1, 2, 3].indexOf(Number(cfg.hexCols)) !== -1 ? Number(cfg.hexCols) : 2;
+        var hexRows = [1, 2, 3].indexOf(Number(cfg.hexRows)) !== -1 ? Number(cfg.hexRows) : 1;
+        var hexFreeMode = cfg.hexGrouping === 'free';
+        var hexBlock = Number(cfg.hexFreeBlockSize) || 2;
+        var inputHexLen = document.getElementById('input-hex-length');
+        if (inputHexLen) inputHexLen.value = hexLen;
+        document.querySelectorAll('.hex-cols-btn').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.cols) === hexCols);
+        });
+        document.querySelectorAll('.hex-rows-btn').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.rows) === hexRows);
+        });
+        var btnHexEditor = document.getElementById('btn-open-hex-editor');
+        if (btnHexEditor) btnHexEditor.classList.toggle('has-custom-filter', hexFreeMode);
+
+        var hexPoolEl = document.getElementById('hex-pool-container');
+        var activeHexCols = hexFreeMode ? hexBlock : hexCols;
+        var activeHexRows = hexFreeMode ? (Number(cfg.hexFreeRows) || hexRows) : hexRows;
+        var activeHexTotal = activeHexCols * activeHexRows;
+        var hexGroupKey = activeHexCols + 'x' + activeHexRows;
+        var hexCustomGroups =
+          activeHexTotal <= 3 &&
+          cfg.allowedHexGroupsByKey &&
+          Array.isArray(cfg.allowedHexGroupsByKey[hexGroupKey])
+            ? cfg.allowedHexGroupsByKey[hexGroupKey]
+            : null;
+        var btnHexGroups = document.getElementById('btn-hex-groups-settings');
+        if (btnHexGroups) btnHexGroups.classList.toggle('has-custom-filter', hexCustomGroups !== null);
+        if (hexPoolEl) {
+          var HEX_ALPHA = '0123456789ABCDEF';
+          var allowedHex = Array.isArray(cfg.allowedHex) ? cfg.allowedHex : HEX_ALPHA.split('');
+          var totalHexWith = Math.pow(16, activeHexTotal) - Math.pow(15, activeHexTotal);
+          var hexHtml = '';
+          for (var hi = 0; hi < 16; hi++) {
+            var hCh = HEX_ALPHA.charAt(hi);
+            var isHexAct = allowedHex.indexOf(hCh) !== -1;
+            var isHexPart = false;
+            if (isHexAct && hexCustomGroups !== null) {
+              var cntH = 0;
+              for (var hgi = 0; hgi < hexCustomGroups.length; hgi++) {
+                if (hexCustomGroups[hgi].indexOf(hCh) !== -1) cntH++;
+              }
+              isHexPart = cntH > 0 && cntH < totalHexWith;
+            }
+            hexHtml += '<button type="button" class="digit-toggle' + (isHexAct ? ' active' : '') + (isHexPart ? ' partial' : '') + '">' + hCh + '</button>';
+          }
+          hexPoolEl.innerHTML = hexHtml;
+        }
+
+        // Controles comunes
+        var casBlocks = parseInt(cfg.casDrillBlocks, 10);
+        casBlocks = Number.isFinite(casBlocks) ? Math.min(4, Math.max(1, casBlocks)) : 1;
+        var inputCasBlocks = document.getElementById('input-cas-blocks');
+        if (inputCasBlocks) inputCasBlocks.value = casBlocks;
+
+        document.querySelectorAll('.delay-preset-btn[data-delay]').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.delay) === Number(cfg.countdown));
+        });
+        var customDelayWrap = document.getElementById('custom-delay-wrap');
+        if (customDelayWrap && cfg.countdown != null) {
+          var cd = Number(cfg.countdown);
+          customDelayWrap.classList.toggle('active', cd !== 0 && cd !== 1);
+        }
+        var inputDelay = document.getElementById('input-delay');
+        if (inputDelay && cfg.countdown != null) inputDelay.value = cfg.countdown;
+
+        var fontSize = Number(cfg.fontSize) || 64;
+        var inputFs = document.getElementById('input-fontsize');
+        var fsVal = document.getElementById('fontsize-val');
+        if (inputFs) inputFs.value = fontSize;
+        if (fsVal) fsVal.textContent = fontSize + ' px';
+
+        // Vista previa y ojo
+        var showPrev = Boolean(cfg.showPreview);
+        var prevWrap = document.getElementById('idle-preview-wrap');
+        var prevBox = document.getElementById('idle-preview-box');
+        var btnPrev = document.getElementById('btn-toggle-preview');
+        if (prevWrap) prevWrap.classList.toggle('preview-hidden', !showPrev);
+        if (btnPrev) {
+          btnPrev.classList.toggle('active', showPrev);
+          btnPrev.innerHTML = showPrev
+            ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>'
+            : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10c2.5 4 5.5 5.5 9 5.5s6.5-1.5 9-5.5"/><line x1="12" y1="15.5" x2="12" y2="18.5"/><line x1="7.5" y1="14.2" x2="6" y2="17"/><line x1="16.5" y1="14.2" x2="18" y2="17"/></svg>';
+        }
+        try {
+          localStorage.removeItem('synapx_preview_html');
+          if (showPrev && prevBox) {
+            var rawPrev = localStorage.getItem('synapx_preview_v2');
+            if (rawPrev) {
+              var snap = JSON.parse(rawPrev);
+              if (snap && typeof snap === 'object') {
+                prevBox.textContent = '';
+                var fs = Math.max(7, Math.min(120, Number(snap.scaledSize) || 24));
+                var list = Array.isArray(snap.items) ? snap.items.slice(0, 504) : [];
+                if (snap.type === 'empty') {
+                  var emptySpan = document.createElement('span');
+                  emptySpan.className = 'idle-preview-empty';
+                  emptySpan.textContent = String(snap.text || '');
+                  prevBox.appendChild(emptySpan);
+                } else if (snap.type === 'free' && Array.isArray(snap.slots)) {
+                  var freeWrap = document.createElement('div');
+                  freeWrap.className = 'idle-preview-free';
+                  freeWrap.style.fontSize = fs + 'px';
+                  var baseSize = isDec
+                    ? (cfg.decimalGrouping === 'free' ? (Number(cfg.decimalFreeBlockSize) || 2) : (Number(cfg.decimalCols) || Number(cfg.decimalGrouping) || 2))
+                    : isHex
+                      ? (cfg.hexGrouping === 'free' ? (Number(cfg.hexFreeBlockSize) || 2) : (Number(cfg.hexCols) || 2))
+                      : (cfg.binaryGrouping === 'free' ? (Number(cfg.binaryFreeBlockSize) || 3) : (Number(cfg.binaryCols) || 3));
+                  for (var fi = 0; fi < list.length && fi < snap.slots.length; fi++) {
+                    var pos = snap.slots[fi] || {};
+                    var textStr = String(list[fi] ?? '');
+                    var itemEl = document.createElement('div');
+                    var matRows = Number.isInteger(pos.rows) && pos.rows > 1 ? pos.rows : 1;
+                    var matCols = Number.isInteger(pos.cols) && pos.cols >= 1 ? pos.cols : baseSize;
+                    itemEl.className = matRows > 1 ? 'free-item is-matrix' : 'free-item';
+                    itemEl.style.left = Math.max(0, Math.min(100, Number(pos.x) || 0)) + '%';
+                    itemEl.style.top = Math.max(0, Math.min(100, Number(pos.y) || 0)) + '%';
+                    if (snap.disc === 'cards') {
+                      var grpWrap = document.createElement('span');
+                      grpWrap.className = 'cards-slot-group';
+                      var cModeF = snap.colorMode === 2 ? 2 : 4;
+                      var cSuitMeta = { S: { sym: '\u2660', cls: 'card-suit-dark' }, H: { sym: '\u2665', cls: 'card-suit-red' }, D: { sym: '\u2666', cls: cModeF === 4 ? 'card-suit-blue' : 'card-suit-red' }, C: { sym: '\u2663', cls: cModeF === 4 ? 'card-suit-green' : 'card-suit-dark' } };
+                      textStr.split(/\s+/).filter(Boolean).forEach(function (cidF) {
+                        var sidF = cidF.slice(-1);
+                        var rnkF = cidF.slice(0, -1);
+                        var tokF = document.createElement('span');
+                        tokF.className = 'card-token';
+                        var rSF = document.createElement('span');
+                        rSF.className = 'card-rank';
+                        rSF.textContent = rnkF;
+                        var sSF = document.createElement('span');
+                        sSF.className = 'card-suit ' + (cSuitMeta[sidF] ? cSuitMeta[sidF].cls : 'card-suit-dark');
+                        if (window.SynapxCardSuits) {
+                          sSF.innerHTML = window.SynapxCardSuits.renderIconHTML(sidF, cModeF);
+                        } else {
+                          sSF.textContent = cSuitMeta[sidF] ? cSuitMeta[sidF].sym : sidF;
+                        }
+                        tokF.appendChild(rSF);
+                        tokF.appendChild(sSF);
+                        grpWrap.appendChild(tokF);
+                      });
+                      itemEl.appendChild(grpWrap);
+                    } else if (matRows > 1) {
+                      var matWrap = document.createElement('span');
+                      matWrap.className = 'slot-matrix';
+                      matWrap.style.setProperty('--matrix-cols', String(matCols));
+                      for (var mr = 0; mr < matRows; mr++) {
+                        var rowSpan = document.createElement('span');
+                        var slice = textStr.slice(mr * matCols, (mr + 1) * matCols);
+                        if (slice.length > 0) {
+                          rowSpan.className = 'slot-matrix-row';
+                          rowSpan.textContent = slice;
+                        } else {
+                          rowSpan.className = 'slot-matrix-row is-empty';
+                          rowSpan.setAttribute('aria-hidden', 'true');
+                          rowSpan.textContent = '\u00a0';
+                        }
+                        matWrap.appendChild(rowSpan);
+                      }
+                      itemEl.appendChild(matWrap);
+                    } else {
+                      if (baseSize > 1 && textStr.length > 0 && textStr.length < baseSize && !(Number.isInteger(pos.size) && pos.size < baseSize)) {
+                        itemEl.style.setProperty('--slot-align-missing', String(baseSize - textStr.length));
+                      }
+                      itemEl.textContent = textStr;
+                    }
+                    freeWrap.appendChild(itemEl);
+                  }
+                  prevBox.appendChild(freeWrap);
+                } else if (snap.type === 'stacked') {
+                  var stackWrap = document.createElement('div');
+                  stackWrap.className = 'idle-preview-content bin-stacked-mode';
+                  stackWrap.style.fontSize = fs + 'px';
+                  var rowsPerWord = snap.rowsPerWord === 3 ? 3 : 2;
+                  for (var si = 0; si < list.length; si += rowsPerWord) {
+                    var wordEl = document.createElement('div');
+                    wordEl.className = 'bin-word-stack';
+                    for (var r = 0; r < rowsPerWord && si + r < list.length; r++) {
+                      var rowEl = document.createElement('div');
+                      rowEl.className = 'bin-row';
+                      rowEl.textContent = String(list[si + r] ?? '');
+                      wordEl.appendChild(rowEl);
+                    }
+                    stackWrap.appendChild(wordEl);
+                  }
+                  prevBox.appendChild(stackWrap);
+                } else if (snap.type === 'cards') {
+                  var cardsWrap = document.createElement('div');
+                  cardsWrap.className = 'idle-preview-content cards-preview-content';
+                  cardsWrap.style.fontSize = fs + 'px';
+                  var cPerGroup = Math.max(1, Math.min(4, parseInt(snap.groupSize, 10) || 2));
+                  var cColorMode = snap.colorMode === 2 ? 2 : 4;
+                  var suitMeta = { S: { sym: '\u2660', cls: 'card-suit-dark' }, H: { sym: '\u2665', cls: 'card-suit-red' }, D: { sym: '\u2666', cls: cColorMode === 4 ? 'card-suit-blue' : 'card-suit-red' }, C: { sym: '\u2663', cls: cColorMode === 4 ? 'card-suit-green' : 'card-suit-dark' } };
+                  for (var ci = 0; ci < list.length; ci += cPerGroup) {
+                    var grpPill = document.createElement('span');
+                    grpPill.className = 'card-group-pill';
+                    for (var cg = 0; cg < cPerGroup && ci + cg < list.length; cg++) {
+                      var cid = String(list[ci + cg] || '');
+                      var sid = cid.slice(-1);
+                      var rnk = cid.slice(0, -1);
+                      var tok = document.createElement('span');
+                      tok.className = 'card-token';
+                      var rSpan = document.createElement('span');
+                      rSpan.className = 'card-rank';
+                      rSpan.textContent = rnk;
+                      var sSpan = document.createElement('span');
+                      sSpan.className = 'card-suit ' + (suitMeta[sid] ? suitMeta[sid].cls : 'card-suit-dark');
+                      if (window.SynapxCardSuits) {
+                        sSpan.innerHTML = window.SynapxCardSuits.renderIconHTML(sid, cColorMode);
+                      } else {
+                        sSpan.textContent = suitMeta[sid] ? suitMeta[sid].sym : sid;
+                      }
+                      tok.appendChild(rSpan);
+                      tok.appendChild(sSpan);
+                      grpPill.appendChild(tok);
+                    }
+                    cardsWrap.appendChild(grpPill);
+                  }
+                  prevBox.appendChild(cardsWrap);
+                } else if (snap.type === 'linear') {
+                  var linWrap = document.createElement('div');
+                  linWrap.className = 'idle-preview-content';
+                  linWrap.style.fontSize = fs + 'px';
+                  var maxCols = Math.max(1, Math.min(200, parseInt(snap.maxCols, 10) || 8));
+                  for (var li = 0; li < list.length; li += maxCols) {
+                    var seqRow = document.createElement('div');
+                    seqRow.className = 'seq-row';
+                    for (var c = 0; c < maxCols && li + c < list.length; c++) {
+                      var chunkEl = document.createElement('span');
+                      chunkEl.className = 'chunk';
+                      chunkEl.textContent = String(list[li + c] ?? '');
+                      seqRow.appendChild(chunkEl);
+                    }
+                    linWrap.appendChild(seqRow);
+                  }
+                  prevBox.appendChild(linWrap);
+                }
+              }
+            }
+          }
+        } catch (e) {}
+
+        // Atajos inferiores y etiquetas <kbd>
+        var hk = cfg.hotkeys || {};
+        var fmt = function (k) {
+          var map = { space: 'Espacio', control: 'Ctrl', shift: 'Shift', alt: 'Alt', altgraph: 'AltGr', meta: 'Win', escape: 'Esc', enter: 'Enter', tab: 'Tab', backspace: 'Retroceso', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→' };
+          if (map[k]) return map[k];
+          return k && k.length === 1 ? k.toUpperCase() : (k || '');
+        };
+        var sLbl = fmt(hk.start || 'space');
+        var zLbl = fmt(hk.zen || 'z');
+        var cLbl = fmt(hk.casillero || 'c');
+        var hLbl = fmt(hk.history || 'h');
+
+        var setTxt = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+        setTxt('kbd-zen', zLbl);
+        setTxt('kbd-casillero', cLbl);
+        setTxt('kbd-review-result', fmt(hk.review || 'r'));
+        setTxt('kbd-history', hLbl);
+        setTxt('kbd-start', sLbl);
+      } catch (e) {}
+    })();
+  </script>
+
+  <script id="supabase-sdk-script" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" async></script>
+  <script src="js/db.js?v=2"></script>
+  <script src="js/casillero.js?v=119"></script>
+  <script src="js/stats.js?v=102"></script>
+  <script src="js/supabase-config.js?v=66"></script>
+  <script src="js/cloud.js?v=74"></script>
+  <script src="js/app.js?v=229"></script>
+</body>
+</html>
