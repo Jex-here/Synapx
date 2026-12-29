@@ -96,8 +96,8 @@
     casillero: 'c',
     stats: 'e',
     history: 'h',
-    time1: '1',
-    time4: '4',
+
+
     cancel: 'escape'
   };
 
@@ -112,8 +112,8 @@
     { id: 'casillero', label: 'Casillero' },
     { id: 'stats', label: 'Estadísticas' },
     { id: 'history', label: 'Historial' },
-    { id: 'time1', label: 'Tiempo 1 s' },
-    { id: 'time4', label: 'Tiempo 4 s' },
+
+
     { id: 'cancel', label: 'Cancelar / Volver' }
   ];
 
@@ -432,6 +432,65 @@
     return all.filter((b) => allowedSet.has(b));
   }
 
+  function sanitizeAllowedBinaryGroupsMap(rawMap) {
+    const out = {};
+    if (!isPlainJsonObj(rawMap)) return out;
+    Object.entries(rawMap).forEach(([k, val]) => {
+      if (!Array.isArray(val)) return;
+      const m = /^([1-4])x([2-3])$/.exec(k);
+      if (m) {
+        out[k] = sanitizeBinaryListForBits(val, Number(m[1]) * Number(m[2]));
+      } else if (/^[1-4]$/.test(k)) {
+        out[k] = sanitizeBinaryListForBits(val, Number(k) * 2);
+      }
+    });
+    return out;
+  }
+
+  function sanitizeCasilleroSrsPayload(raw) {
+    if (!isPlainJsonObj(raw) || hasUnsafeJsonKeys(raw)) return null;
+    const entries = Object.entries(raw);
+    if (entries.length > 6000) return null;
+    const keyRe = /^(decimals|binaries|hex|cards):[a-zA-Z0-9x]{1,16}:[0-9a-zA-Z|]{1,16}$/;
+    const out = {};
+    for (let i = 0; i < entries.length; i++) {
+      const [fullKey, val] = entries[i];
+      if (!keyRe.test(fullKey) || !isPlainJsonObj(val)) continue;
+      const count = parseInt(val.count, 10);
+      const avgMs = Math.round(Number(val.avgMs));
+      const lastMs = Math.round(Number(val.lastMs) || avgMs);
+      if (!Number.isFinite(count) || count <= 0 || count > 1000000) continue;
+      if (!Number.isFinite(avgMs) || avgMs <= 0 || avgMs > 60000) continue;
+      const weightNum = Number(val.weight);
+      const weight = Number.isFinite(weightNum)
+        ? Math.round(Math.min(10, Math.max(0.1, weightNum)) * 100) / 100
+        : 1.4;
+      const errorsNum = parseInt(val.errors, 10);
+      const errors = Number.isFinite(errorsNum) && errorsNum >= 0 ? Math.min(count, errorsNum) : 0;
+      const cleanHist = [];
+      if (Array.isArray(val.history)) {
+        const slice = val.history.slice(-1000);
+        for (let j = 0; j < slice.length; j++) {
+          const h = slice[j];
+          if (!isPlainJsonObj(h)) continue;
+          const ms = Math.round(Number(h.ms));
+          if (!Number.isFinite(ms) || ms <= 0 || ms > 60000) continue;
+          const ts = Number.isFinite(Number(h.ts)) && Number(h.ts) > 0 ? Math.round(Number(h.ts)) : 0;
+          cleanHist.push({ ts, ms, err: Boolean(h.err) });
+        }
+      }
+      out[fullKey] = {
+        weight,
+        lastMs: Math.min(60000, Math.max(1, lastMs)),
+        avgMs,
+        count,
+        errors,
+        history: cleanHist
+      };
+    }
+    return out;
+  }
+
   function sanitizeHotkeys(rawHotkeys) {
     const clean = { ...DEFAULT_HOTKEYS };
     if (!isPlainJsonObj(rawHotkeys)) return clean;
@@ -748,6 +807,8 @@
     customDelayWrap: document.getElementById('custom-delay-wrap'),
     inputDelay: document.getElementById('input-delay'),
     fontSizeGroup: document.getElementById('fontsize-control-group'),
+    btnFontSizeDec: document.getElementById('btn-fontsize-dec'),
+    btnFontSizeInc: document.getElementById('btn-fontsize-inc'),
     inputFontSize: document.getElementById('input-fontsize'),
     fontSizeVal: document.getElementById('fontsize-val'),
     btnFontSizeDefault: document.getElementById('btn-fontsize-default'),
@@ -1710,6 +1771,9 @@
     if (profile.zenAnchor && !isDefaultZenAnchor(profile.zenAnchor)) {
       out.zenAnchor = normalizeZenAnchor(profile.zenAnchor);
     }
+    if (profile.manualExposure === true || (disc === 'cards' && profile.cardManualExposure === true)) {
+      out.manualExposure = true;
+    }
     if (includePresetId && profile.activePresetId) {
       out.activePresetId = profile.activePresetId;
     }
@@ -1953,6 +2017,7 @@
       countdown,
       fontSize,
       zenAnchor: normalizeZenAnchor(profile.zenAnchor ?? def.zenAnchor),
+      manualExposure: Boolean(profile.manualExposure ?? (disc === 'cards' ? profile.cardManualExposure : false)),
       activePresetId: sanitizeSafeId(profile.activePresetId),
       freeDraftSlots: sanitizeSlotsArray(profile.freeDraftSlots, 504)
     };
@@ -2051,7 +2116,7 @@
       expanded.cardDecks = Number.isFinite(Number(profile.cardDecks))
         ? Math.min(20, Math.max(1, parseInt(profile.cardDecks, 10)))
         : def.cardDecks;
-      expanded.cardManualExposure = Boolean(profile.cardManualExposure);
+      expanded.cardManualExposure = Boolean(expanded.manualExposure);
       expanded.cardNoRepeat = profile.cardNoRepeat !== false;
       expanded.cardGrouping = [1, 2, 3, 4].includes(Number(profile.cardGrouping))
         ? Number(profile.cardGrouping)
@@ -2097,6 +2162,7 @@
           if (Array.isArray(v)) expanded.allowedBinaryGroupsByBits[k] = [...v];
         });
       }
+      expanded.allowedBinaryGroupsByBits = sanitizeAllowedBinaryGroupsMap(profile.allowedBinaryGroupsByBits);
       expanded.activeBinaryPanelId = sanitizeSafeId(profile.activeBinaryPanelId);
     }
 
@@ -2171,6 +2237,18 @@
 
     if (Array.isArray(cfg.allowedDecimals) && !isDefaultAllowedDecimals(cfg.allowedDecimals)) {
       out.allowedDecimals = [...cfg.allowedDecimals];
+    }
+
+    const manualDiff = {};
+    ALL_DISCIPLINES.forEach((disc) => {
+      const isMan =
+        disc === 'cards'
+          ? Boolean(cfg.manualExposureByDiscipline?.cards ?? cfg.cardManualExposure)
+          : Boolean(cfg.manualExposureByDiscipline?.[disc]);
+      if (isMan) manualDiff[disc] = true;
+    });
+    if (Object.keys(manualDiff).length > 0) {
+      out.manualExposureByDiscipline = manualDiff;
     }
 
     const compDecGroups = compactAllowedDecimalGroups(cfg.allowedDecimalGroupsBySize);
@@ -2457,6 +2535,7 @@
       countdown: config.countdown,
       fontSize: config.fontSize,
       zenAnchor: normalizeZenAnchor(config.zenAnchor),
+      manualExposure: isManualExposureActive(disc),
       activePresetId: config.activePresetIdByDiscipline?.[disc] || null
     };
 
@@ -2568,6 +2647,11 @@
       config.fontSize = Math.min(120, Math.max(16, Math.round(Number(profile.fontSize))));
     }
     config.zenAnchor = normalizeZenAnchor(profile.zenAnchor);
+    if (typeof profile.manualExposure === 'boolean') {
+      setManualExposureActive(disc, profile.manualExposure);
+    } else if (disc === 'cards' && typeof profile.cardManualExposure === 'boolean') {
+      setManualExposureActive('cards', profile.cardManualExposure);
+    }
 
     if ('activePresetId' in profile) {
       if (!config.activePresetIdByDiscipline) {
@@ -2698,7 +2782,7 @@
         config.cardDecks = Math.min(20, Math.max(1, parseInt(profile.cardDecks, 10)));
       }
       if (typeof profile.cardManualExposure === 'boolean') {
-        config.cardManualExposure = profile.cardManualExposure;
+        setManualExposureActive('cards', profile.cardManualExposure);
       }
       if (typeof profile.cardNoRepeat === 'boolean') {
         config.cardNoRepeat = profile.cardNoRepeat;
@@ -2778,6 +2862,7 @@
           if (Array.isArray(v)) config.allowedBinaryGroupsByBits[k] = [...v];
         });
       }
+      config.allowedBinaryGroupsByBits = sanitizeAllowedBinaryGroupsMap(profile.allowedBinaryGroupsByBits);
       if ('activeBinaryPanelId' in profile) {
         config.activeBinaryPanelId = sanitizeSafeId(profile.activeBinaryPanelId);
       }
@@ -4748,9 +4833,9 @@
       return { disc: 'cards', subKey: format, cols: 13, rows: 1 };
     }
     if (!['decimals', 'binaries', 'hex'].includes(discipline)) return null;
-    const match = /^(\d+)x(\d+)$/.exec(String(format || ''));
+    const match = /^(\d+)(?:x(\d+))?$/.exec(String(format || ''));
     if (!match) return null;
-    return { disc: discipline, cols: Number(match[1]), rows: Number(match[2]) };
+    return { disc: discipline, cols: Number(match[1]), rows: match[2] ? Number(match[2]) : 1 };
   }
 
   function matchesCasilleroStatsSearch(discipline, format, code, query) {
@@ -7511,7 +7596,7 @@
       btn.classList.toggle('active', btn.dataset.mode === config.mode)
     );
     if (els.timeControlsRow) {
-      els.timeControlsRow.classList.toggle('is-cards-time', isCards);
+      if (els.timeControlsRow) els.timeControlsRow.classList.remove('is-cards-time');
     }
     const isDiscManual = isManualExposureActive(config.discipline);
     els.presetTimeBtns.forEach((btn) => {
@@ -7527,7 +7612,7 @@
     if (els.customTimeWrap) {
       els.customTimeWrap.classList.toggle(
         'active',
-        isCards ? !isDiscManual : (!isDiscManual && activeSlot === 'custom')
+        isCards ? !isDiscManual : !isDiscManual
       );
     }
     els.inputTime.value = config.duration;
@@ -16537,8 +16622,8 @@
     const savedNextProfile = config.timeProfiles?.[nextDisc]?.[nextSlot];
     if (savedNextProfile) {
       applyDisciplineProfile(savedNextProfile, nextDisc);
-      if (nextSlot === '1') config.duration = 1;
-      else if (nextSlot === '4') config.duration = 4;
+
+
     } else {
       config.zenAnchor = { x: 50, y: 50 };
     }
@@ -17070,18 +17155,29 @@
     });
   }
 
+  function applyCustomExposureDuration(nextDuration) {
+    const cleanVal = Number.isFinite(nextDuration)
+      ? Math.round(Math.min(120, Math.max(0.1, nextDuration)) * 10) / 10
+      : 1;
+    abortTrainingToIdle();
+    setManualExposureActive(config.discipline, false);
+    config.duration = cleanVal;
+    persistConfig();
+    syncUI();
+  }
+
   els.inputTime.addEventListener('focus', () => {
     const disc = config.discipline;
     if (isManualExposureActive(disc)) {
       abortTrainingToIdle();
       setManualExposureActive(disc, false);
-      if (disc !== 'cards' && getActiveTimeSlot(disc) !== 'custom') {
+      if (false) {
         switchTimeSlot('custom');
       } else {
         persistConfig();
         syncUI();
       }
-    } else if (disc !== 'cards' && getActiveTimeSlot(disc) !== 'custom' && config.timeProfiles?.[disc]?.custom) {
+    } else if (false) {
       switchTimeSlot('custom');
     }
     requestAnimationFrame(() => els.inputTime.select());
@@ -17113,6 +17209,8 @@
       const step = e.shiftKey ? 1 : 0.1;
       const delta = e.deltaY < 0 ? step : -step;
       const nextVal = Math.round(Math.min(120, Math.max(0.1, config.duration + delta)) * 10) / 10;
+      applyCustomExposureDuration(nextVal);
+      return;
       if (config.discipline === 'cards') {
         abortTrainingToIdle();
         setManualExposureActive('cards', false);
@@ -17131,6 +17229,8 @@
 
   bindTouchVerticalScrubber(els.inputTime, (dir) => {
     const nextVal = Math.round(Math.min(120, Math.max(0.1, config.duration + dir * 0.1)) * 10) / 10;
+    applyCustomExposureDuration(nextVal);
+    return;
     if (config.discipline === 'cards') {
       abortTrainingToIdle();
       setManualExposureActive('cards', false);
@@ -17150,6 +17250,9 @@
   });
 
   els.inputTime.addEventListener('change', () => {
+    const parsedVal = parseFloat(els.inputTime.value);
+    applyCustomExposureDuration(parsedVal);
+    return;
     const val = parseFloat(els.inputTime.value);
     const cleanVal = Number.isFinite(val)
       ? Math.round(Math.min(120, Math.max(0.1, val)) * 10) / 10
@@ -18399,6 +18502,12 @@
     }
   }
 
+  if (els.btnFontSizeDec && els.btnFontSizeInc) {
+    const fontStep = () => Number(els.inputFontSize.step) || 2;
+    bindHoldStepperButton(els.btnFontSizeDec, () => applyFontSizeChange(config.fontSize - fontStep()));
+    bindHoldStepperButton(els.btnFontSizeInc, () => applyFontSizeChange(config.fontSize + fontStep()));
+  }
+
   els.inputFontSize.addEventListener('input', () => {
     applyFontSizeChange(Number(els.inputFontSize.value));
   });
@@ -18810,8 +18919,9 @@
           throw new Error('El archivo no contiene coordenadas de panel válidas.');
         }
 
-        const cleanSlots = [];
-        for (let i = 0; i < rawSlots.length; i++) {
+        const cleanSlots = sanitizeSlotsArray(rawSlots, 504);
+        if (!cleanSlots) throw new Error('Coordenada no válida.');
+        for (let i = rawSlots.length; i < rawSlots.length; i++) {
           const s = rawSlots[i];
           if (!isPlainJsonObj(s)) throw new Error('Coordenada no válida.');
           const x = Number(s.x);
@@ -18873,6 +18983,18 @@
             importedPanelMeta.cardGrouping = impCardGrp;
           }
         } else if (disc === 'binaries') {
+          const impBinLen = Number(rawMeta.binaryLength);
+          if (Number.isInteger(impBinLen) && impBinLen >= 1 && impBinLen <= 504) {
+            importedPanelMeta.binaryLength = impBinLen;
+          }
+          const impBinBlk = Number(rawMeta.binaryFreeBlockSize);
+          if ([1, 2, 3, 4].includes(impBinBlk)) {
+            importedPanelMeta.binaryFreeBlockSize = impBinBlk;
+          }
+          const impBinRows = Number(rawMeta.binaryFreeRows);
+          if ([1, 2, 3].includes(impBinRows)) {
+            importedPanelMeta.binaryFreeRows = impBinRows;
+          }
           const impBinCount = Number(rawMeta.binaryChainCount);
           if (Number.isInteger(impBinCount) && impBinCount >= 1 && impBinCount <= 80) {
             importedPanelMeta.binaryChainCount = impBinCount;
@@ -18934,7 +19056,17 @@
           const maxCards = config.cardNoRepeat ? 52 : 208;
           config.cardCount = Math.min(maxCards, getPanelTargetCount(importedPanelRef, 'cards'));
         } else if (disc === 'binaries') {
-          config.binaryChainCount = getPanelTargetCount(importedPanelRef, 'binaries');
+          if ([1, 2, 3, 4].includes(Number(importedPanelRef.binaryFreeBlockSize))) {
+            config.binaryFreeBlockSize = Number(importedPanelRef.binaryFreeBlockSize);
+            if ([2, 3, 4].includes(config.binaryFreeBlockSize)) {
+              config.binaryCols = config.binaryFreeBlockSize;
+            }
+          }
+          if ([1, 2, 3].includes(Number(importedPanelRef.binaryFreeRows))) {
+            config.binaryFreeRows = Number(importedPanelRef.binaryFreeRows);
+            config.binaryRows = config.binaryFreeRows;
+          }
+          config.binaryLength = getPanelTargetCount(importedPanelRef, 'binaries');
         }
 
         if (!config.freeDraftSlotsByDiscipline) {
@@ -19231,7 +19363,16 @@
       await window.SynapxDB.set('stats', mergedStats, dbOpts);
     }
 
-    if (parsed.casilleroSrs !== undefined && isPlainJsonObj(parsed.casilleroSrs) && !hasUnsafeJsonKeys(parsed.casilleroSrs)) {
+    if (parsed.casilleroSrs !== undefined && parsed.casilleroSrs !== null) {
+      const cleanSrs = sanitizeCasilleroSrsPayload(parsed.casilleroSrs);
+      if (!cleanSrs) {
+        throw new Error('Los tiempos del modo Estudio de esta copia no tienen un formato válido.');
+      }
+      try {
+        localStorage.setItem(CAS_DRILL_SRS_KEY, JSON.stringify(cleanSrs));
+      } catch {}
+      await window.SynapxDB.set('casilleroSrs', cleanSrs, dbOpts);
+    } else if (false) {
       try {
         localStorage.setItem(CAS_DRILL_SRS_KEY, JSON.stringify(parsed.casilleroSrs));
       } catch {}
@@ -19395,6 +19536,7 @@
     if (payload.configPresets) fullBackup.configPresets = payload.configPresets;
     if (payload.casillero) fullBackup.casillero = payload.casillero;
     if (payload.stats) fullBackup.stats = payload.stats;
+    if (payload.casilleroSrs) fullBackup.casilleroSrs = payload.casilleroSrs;
 
     const json = JSON.stringify(fullBackup, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
@@ -19632,7 +19774,7 @@
   function getMobileBackGuardDepth() {
     if (!hasOpenBackClosableState()) return 0;
     let depth = 1;
-    if (window.StatsManager?.hasOpenSubView?.()) {
+    if (window.StatsManager?.hasOpenSubView?.() || window.CasilleroManager?.hasOpenSubView?.()) {
       depth = 2;
     } else if (hasOpenMobileDrawer() && runtime.phase !== 'IDLE') {
       depth = 2;
@@ -20284,10 +20426,10 @@
           e.preventDefault();
           toggleHistoryView();
         }
-      } else if (normKey === hk.time1) {
+      } else if (false && normKey === hk.time1) {
         e.preventDefault();
         switchTimeSlot('1');
-      } else if (normKey === hk.time4) {
+      } else if (false && normKey === hk.time4) {
         e.preventDefault();
         switchTimeSlot('4');
       } else if (e.key === '+' || e.key === 'ArrowUp') {
@@ -20365,7 +20507,8 @@
     if (
       (internalPresets.decimals?.length || 0) > 0 ||
       (internalPresets.binaries?.length || 0) > 0 ||
-      (internalPresets.hex?.length || 0) > 0
+      (internalPresets.hex?.length || 0) > 0 ||
+      (internalPresets.cards?.length || 0) > 0
     ) {
       return true;
     }
@@ -20375,7 +20518,11 @@
     const cas = typeof window.CasilleroManager?.getData === 'function'
       ? window.CasilleroManager.getData()
       : null;
-    if (cas && cas.customDigits && Object.keys(cas.customDigits).length > 0) {
+    const hasCasData =
+      typeof window.CasilleroManager?.getExportData === 'function'
+        ? Boolean(window.CasilleroManager.getExportData())
+        : Boolean(cas);
+    if (hasCasData) {
       return true;
     }
     if (Object.keys(loadCasDrillSrs()).length > 0) {
@@ -20526,6 +20673,15 @@
       const savedConfig = await window.SynapxDB.get('config', null);
       const savedPanels = await window.SynapxDB.get('panels', null);
       const savedPresets = await window.SynapxDB.get('configPresets', null);
+      if (!localStorage.getItem(CAS_DRILL_SRS_KEY)) {
+        const savedSrs = await window.SynapxDB.get('casilleroSrs', null);
+        const cleanSavedSrs = savedSrs ? sanitizeCasilleroSrsPayload(savedSrs) : null;
+        if (cleanSavedSrs && Object.keys(cleanSavedSrs).length > 0) {
+          try {
+            localStorage.setItem(CAS_DRILL_SRS_KEY, JSON.stringify(cleanSavedSrs));
+          } catch {}
+        }
+      }
 
       const beforeSig = hydratedFromCache
         ? JSON.stringify({ config, panels, internalPresets })

@@ -1,7 +1,9 @@
 (() => {
   const MAX_SESSIONS = 10000;
   const MAX_IMPORT_SESSIONS = 10500;
+  const MAX_SESSION_ITEMS = 1040; // Hasta 20 barajas × 52 cartas
   const CAS_DRILL_SRS_KEY = 'synapx_casillero_srs_v1';
+  const CAS_DRILL_COUNT_KEY = 'synapx_stats_cas_drill_count';
   const DANGEROUS_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
   const VALID_DISCIPLINES = new Set(['decimals', 'binaries', 'hex', 'figures', 'matrices', 'cards']);
 
@@ -33,7 +35,16 @@
     casChartView: 'all', // 'all' | 'last100' | 'last20'
     casDrillCount: (() => {
       try {
-        const n = parseInt(localStorage.getItem('sm_stats_cas_drill_count') || '12', 10);
+        let raw = localStorage.getItem(CAS_DRILL_COUNT_KEY);
+        if (!raw) {
+          const legacy = localStorage.getItem('sm_stats_cas_drill_count');
+          if (legacy) {
+            raw = legacy;
+            localStorage.setItem(CAS_DRILL_COUNT_KEY, legacy);
+            localStorage.removeItem('sm_stats_cas_drill_count');
+          }
+        }
+        const n = parseInt(raw || '12', 10);
         return Number.isFinite(n) && n >= 3 ? Math.min(504, n) : 12;
       } catch {
         return 12;
@@ -120,7 +131,7 @@
     return false;
   }
 
-  function sanitizeItemEntries(arr, maxLen = 250) {
+  function sanitizeItemEntries(arr, maxLen = MAX_SESSION_ITEMS) {
     if (!Array.isArray(arr)) return [];
     const out = [];
     const limit = Math.min(arr.length, maxLen);
@@ -146,12 +157,16 @@
     for (let i = 0; i < raw.length; i++) {
       const s = raw[i];
       if (!isPlainObj(s)) return null;
-      if (!VALID_DISCIPLINES.has(s.discipline)) return null;
+      if (!VALID_DISCIPLINES.has(s.discipline)) continue;
       if (s.mode !== 'slow') continue;
 
       const ts = Number(s.ts);
       const length = parseInt(s.length, 10);
-      const duration = Math.round(Number(s.duration) * 10) / 10;
+      const isManual = Boolean(s.manualExposure);
+      const rawDur = Number(s.duration);
+      const duration = isManual
+        ? Math.round(rawDur * 100) / 100
+        : Math.round(rawDur * 10) / 10;
       const hits = parseInt(s.hits, 10);
       const total = parseInt(s.total, 10);
       if (
@@ -159,22 +174,27 @@
         ts <= 0 ||
         !Number.isFinite(length) ||
         length <= 0 ||
-        length > 504 ||
+        length > MAX_SESSION_ITEMS ||
         !Number.isFinite(duration) ||
         duration <= 0 ||
-        duration > 600 ||
+        duration > 3600 ||
         !Number.isFinite(hits) ||
         hits < 0 ||
         !Number.isFinite(total) ||
         total <= 0 ||
+        total > MAX_SESSION_ITEMS ||
         hits > total
       ) {
-        return null;
+        continue;
       }
 
       const chunkSize = Number.isFinite(Number(s.chunkSize))
         ? Math.max(1, Math.min(8, parseInt(s.chunkSize, 10)))
         : 2;
+      const cardDecks =
+        s.discipline === 'cards' && Number.isFinite(Number(s.cardDecks))
+          ? Math.max(1, Math.min(20, parseInt(s.cardDecks, 10)))
+          : 1;
       const accuracy = Math.round((hits / total) * 1000) / 10;
       const id =
         typeof s.id === 'string' && /^[a-zA-Z0-9_.-]{1,48}$/.test(s.id.trim())
@@ -188,14 +208,16 @@
         mode: 'slow',
         length,
         duration,
+        ...(isManual ? { manualExposure: true } : {}),
+        ...(s.discipline === 'cards' && cardDecks > 1 ? { cardDecks } : {}),
         grouping: typeof s.grouping === 'string' ? s.grouping.slice(0, 16) : String(chunkSize),
         chunkSize,
         hits,
         total,
         accuracy,
         perfect: Boolean(s.perfect) && hits === total,
-        items: sanitizeItemEntries(s.items, 250),
-        units: sanitizeItemEntries(s.units, 250)
+        items: sanitizeItemEntries(s.items, MAX_SESSION_ITEMS),
+        units: sanitizeItemEntries(s.units, MAX_SESSION_ITEMS)
       });
     }
 
@@ -1151,10 +1173,10 @@
 
       let cols = 0;
       let rows = 1;
-      const m = /^(\d+)x(\d+)$/.exec(format);
+      const m = /^(\d+)(?:x(\d+))?$/.exec(format);
       if (m) {
         cols = Number(m[1]);
-        rows = Number(m[2]);
+        rows = m[2] ? Number(m[2]) : 1;
       }
       const word =
         ui.discipline === 'cards'
@@ -1191,7 +1213,8 @@
       } else {
         els.casFormatSelect.disabled = false;
         if (!formats.includes(ui.casFormat)) {
-          ui.casFormat = formats[0];
+          const alt1Row = /^(\d+)x1$/.exec(ui.casFormat)?.[1];
+          ui.casFormat = alt1Row && formats.includes(alt1Row) ? alt1Row : formats[0];
         }
         formats.forEach((fmt) => {
           const opt = document.createElement('option');
@@ -1209,7 +1232,7 @@
             };
             opt.textContent = `${cardFmtLabels[fmt] || fmt} (${cnt})`;
           } else {
-            const niceFmt = fmt.replace('x', '×');
+            const niceFmt = /^\d+$/.test(fmt) ? `${fmt}×1` : fmt.replace('x', '×');
             const unit =
               ui.discipline === 'binaries' ? 'bits' : ui.discipline === 'hex' ? 'hex' : 'díg.';
             opt.textContent = `${niceFmt} ${unit} (${cnt})`;
@@ -1804,7 +1827,7 @@
       ui.casDrillCount = count;
       if (els.casDrillCountInput) els.casDrillCountInput.value = String(count);
       try {
-        localStorage.setItem('sm_stats_cas_drill_count', String(count));
+        localStorage.setItem(CAS_DRILL_COUNT_KEY, String(count));
       } catch {}
       const chosen = ui.lastCasSlowestCodes.slice(0, count);
       if (
@@ -1826,7 +1849,7 @@
         ui.casDrillCount = next;
         els.casDrillCountInput.value = String(next);
         try {
-          localStorage.setItem('sm_stats_cas_drill_count', String(next));
+          localStorage.setItem(CAS_DRILL_COUNT_KEY, String(next));
         } catch {}
       };
       const syncDrillCount = () => {
@@ -1835,7 +1858,7 @@
         const clamped = Math.max(3, Math.min(504, parsed));
         ui.casDrillCount = clamped;
         try {
-          localStorage.setItem('sm_stats_cas_drill_count', String(clamped));
+          localStorage.setItem(CAS_DRILL_COUNT_KEY, String(clamped));
         } catch {}
       };
       els.casDrillCountInput.addEventListener('keydown', (e) => {
@@ -1905,7 +1928,7 @@
             ui.casDrillCount = next;
             els.casDrillCountInput.value = String(next);
             try {
-              localStorage.setItem('sm_stats_cas_drill_count', String(next));
+              localStorage.setItem(CAS_DRILL_COUNT_KEY, String(next));
             } catch {}
           }
         },

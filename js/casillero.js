@@ -2735,7 +2735,7 @@
       return `
         <div class="cas-derive-examples">
           ${prev.length > 0
-            ? prev.map((p) => `<span class="cas-derive-ex">${p.labelHtml} → ${p.srcCode} → <strong>${p.val.replace(/</g, '&lt;')}</strong></span>`).join('')
+            ? prev.map((p) => `<span class="cas-derive-ex">${p.labelHtml} → ${escapeHtml(p.srcCode)} → <strong>${escapeHtml(p.val)}</strong></span>`).join('')
             : '<span class="subtle">No hay palabras rellenas todavía en el casillero de origen elegido.</span>'}
         </div>
         <button type="button" id="btn-cas-derive-apply" class="primary-btn compact-btn"${avail === 0 ? ' disabled' : ''}>Aplicar (${avail})</button>
@@ -2752,7 +2752,7 @@
         <label class="cas-derive-field">
           <span class="sub-label">Origen</span>
           <select id="sel-cas-derive-src" class="select-input compact-select">
-            ${opts.map((o) => `<option value="${o.id}"${ui.cardsDeriveSource === o.id ? ' selected' : ''}>${o.label}</option>`).join('')}
+            ${opts.map((o) => `<option value="${escapeHtml(o.id)}"${ui.cardsDeriveSource === o.id ? ' selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
           </select>
         </label>
         ${showRankRule ? `<label class="cas-derive-field">
@@ -2770,7 +2770,7 @@
           <div class="cas-derive-bits-row">
             ${orderedSuits.map((s) => `<label class="cas-derive-bit-chip${bitConflicts.conflictCodes.has(suitBits[s.id]) ? ' conflict' : ''}">
               ${formatSuitTokenHTML(s.id)}
-              <input type="text" maxlength="2" data-dbit="${s.id}" value="${suitBits[s.id]}" />
+              <input type="text" maxlength="2" data-dbit="${escapeHtml(s.id)}" value="${escapeHtml(suitBits[s.id] || '')}" />
             </label>`).join('')}
           </div>
         </div>` : ''}
@@ -2786,8 +2786,8 @@
         <span class="sub-label">Correspondencia por número (número, hex 0-F o 4 bits; vacío = omitir)</span>
         <div class="cas-derive-ranks-row">
           ${CARD_RANKS.map((r) => `<label class="cas-derive-rank-chip">
-            <span>${r}</span>
-            <input type="text" maxlength="4" data-drank="${r}" value="${rankMap[r] ?? ''}" placeholder="—" />
+            <span>${escapeHtml(r)}</span>
+            <input type="text" maxlength="4" data-drank="${escapeHtml(r)}" value="${escapeHtml(rankMap[r] ?? '')}" placeholder="—" />
           </label>`).join('')}
         </div>
       </div>` : ''}
@@ -4674,16 +4674,18 @@
 
     els.importModal.classList.remove('hidden');
     setSmartImportTab('text');
+    window.dispatchEvent(new CustomEvent('synapx-back-guard-sync'));
     if (window.innerWidth > 960) {
       setTimeout(() => els.importTextarea.focus(), 30);
     }
   }
 
   function closeSmartImportModal() {
-    if (!els.importModal) return;
+    if (!els.importModal || els.importModal.classList.contains('hidden')) return;
     els.importModal.classList.add('hidden');
     smartImportLastParsed = null;
     smartImportForceJson = false;
+    window.dispatchEvent(new CustomEvent('synapx-back-guard-sync'));
   }
 
   async function loadFileIntoSmartImport(file) {
@@ -4828,6 +4830,10 @@
   let dropDragDepth = 0;
   const hasFileDrag = (e) =>
     Boolean(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
+  const resetDropOverlay = () => {
+    dropDragDepth = 0;
+    if (els.dropOverlay) els.dropOverlay.classList.add('hidden');
+  };
 
   window.addEventListener('dragenter', (e) => {
     if (!hasFileDrag(e)) return;
@@ -4843,15 +4849,16 @@
   window.addEventListener('dragleave', (e) => {
     if (!hasFileDrag(e)) return;
     dropDragDepth = Math.max(0, dropDragDepth - 1);
-    if (dropDragDepth === 0 && els.dropOverlay) {
-      els.dropOverlay.classList.add('hidden');
+    if (!e.relatedTarget || dropDragDepth === 0) {
+      resetDropOverlay();
     }
   });
+  window.addEventListener('dragend', resetDropOverlay);
+  window.addEventListener('blur', resetDropOverlay);
   window.addEventListener('drop', async (e) => {
     if (!hasFileDrag(e)) return;
     e.preventDefault();
-    dropDragDepth = 0;
-    if (els.dropOverlay) els.dropOverlay.classList.add('hidden');
+    resetDropOverlay();
     const file = e.dataTransfer.files && e.dataTransfer.files[0];
     if (!file) return;
     if (!ui.open) {
@@ -5008,6 +5015,7 @@
 
   function close() {
     if (!ui.open) return;
+    closeSmartImportModal();
     ui.open = false;
     ui.editingChipDigit = null;
     ui.importError = '';
@@ -5220,6 +5228,8 @@
     open,
     close,
     handleEscape,
+    hasOpenSubView: () =>
+      ui.open && Boolean(els.importModal && !els.importModal.classList.contains('hidden')),
     isOpen,
     getHotkeyLookup,
     getHotkeySummaryText,

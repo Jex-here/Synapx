@@ -18,14 +18,10 @@ $$;
 
 -- ============================================================================
 -- 1. TABLA: public.profiles
---    Guarda el plan del usuario ('free' | 'pro').
---    Seguridad estricta: el usuario puede leer su propio perfil, pero NUNCA
---    puede insertar, eliminar ni modificar la columna `plan` desde el cliente.
---    Solo `service_role` (Edge Functions / webhooks de pago) puede cambiarlo.
+--    Perfil básico asociado a cada usuario autenticado.
 -- ============================================================================
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  plan text not null default 'free' check (plan in ('free', 'pro')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -36,30 +32,10 @@ create trigger trg_profiles_updated_at
   for each row
   execute function public.set_updated_at();
 
--- Protección adicional a nivel de trigger por si en el futuro se permite
--- actualizar otros campos del perfil: impide cambiar `plan` fuera de service_role
-create or replace function public.protect_profile_plan()
-returns trigger
-language plpgsql
-as $$
-begin
-  if new.plan is distinct from old.plan then
-    if coalesce(auth.role(), '') <> 'service_role'
-       and current_user not in ('postgres', 'supabase_admin') then
-      raise exception 'No está permitido modificar la columna plan desde el cliente.';
-    end if;
-  end if;
-  return new;
-end;
-$$;
-
 drop trigger if exists trg_profiles_protect_plan on public.profiles;
-create trigger trg_profiles_protect_plan
-  before update on public.profiles
-  for each row
-  execute function public.protect_profile_plan();
+drop function if exists public.protect_profile_plan();
 
--- Trigger automático: crea el perfil con plan 'free' al registrarse en auth.users
+-- Trigger automático: crea el perfil al registrarse en auth.users
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -67,8 +43,8 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles (id, plan)
-  values (new.id, 'free')
+  insert into public.profiles (id)
+  values (new.id)
   on conflict (id) do nothing;
   return new;
 end;
@@ -81,8 +57,8 @@ create trigger on_auth_user_created
   execute function public.handle_new_user();
 
 -- Backfill opcional para usuarios que ya existieran antes de ejecutar el script
-insert into public.profiles (id, plan)
-select id, 'free'
+insert into public.profiles (id)
+select id
 from auth.users
 on conflict (id) do nothing;
 
@@ -158,7 +134,7 @@ create policy "user_sync_delete_own"
 create table if not exists public.training_sessions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  discipline text not null check (discipline in ('decimals', 'binaries', 'figures', 'matrices', 'cards')),
+  discipline text not null check (discipline in ('decimals', 'binaries', 'hex', 'figures', 'matrices', 'cards')),
   mode text not null check (mode in ('slow', 'fast')),
   length int not null check (length > 0),
   exposure_ms int not null check (exposure_ms > 0),

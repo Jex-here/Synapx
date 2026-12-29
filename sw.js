@@ -1,19 +1,21 @@
-const CACHE_NAME = 'synapx-v310';
+const CACHE_NAME = 'synapx-v314';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './css/styles.css?v=211',
+  './css/styles.css?v=215',
   './js/db.js?v=2',
-  './js/casillero.js?v=119',
-  './js/stats.js?v=102',
+  './js/casillero.js?v=120',
+  './js/stats.js?v=103',
   './js/supabase-config.js?v=66',
-  './js/cloud.js?v=74',
-  './js/app.js?v=229',
+  './js/cloud.js?v=75',
+  './js/app.js?v=232',
   './img/synapx-pack-completo/svg/synapx-favicon.svg',
   './img/synapx-pack-completo/svg/synapx-icono.svg',
   './img/synapx-pack-completo/svg/synapx-icono-negativo.svg',
   './img/synapx-pack-completo/png/synapx-favicon-192.png',
   './img/synapx-pack-completo/png/synapx-favicon-512.png',
+  './img/synapx logo entero/svg/synapx-wordmark-oscuro.svg',
+  './img/synapx logo entero/svg/synapx-wordmark-claro.svg',
   './manifest.json'
 ];
 

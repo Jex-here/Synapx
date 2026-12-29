@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" id="meta-theme-color" content="#0b0f17" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,7 +15,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="img/synapx-pack-completo/png/synapx-favicon-192.png" />
   <link rel="manifest" href="manifest.json" />
 
-  <link rel="stylesheet" href="css/styles.css?v=211" />
+  <link rel="stylesheet" href="css/styles.css?v=215" />
   <script>
     (function () {
       try {
@@ -68,18 +69,18 @@
       ></button>
       <div class="brand-lockup">
         <img
-          src="img/synapx-pack-completo/svg/synapx-icono-negativo.svg"
+          src="img/synapx logo entero/svg/synapx-wordmark-oscuro.svg"
           alt=""
-          class="brand-logo brand-logo-dark"
+          class="brand-wordmark brand-logo-dark"
           aria-hidden="true"
         />
         <img
-          src="img/synapx-pack-completo/svg/synapx-icono.svg"
+          src="img/synapx logo entero/svg/synapx-wordmark-claro.svg"
           alt=""
-          class="brand-logo brand-logo-light"
+          class="brand-wordmark brand-logo-light"
           aria-hidden="true"
         />
-        <h1>Synapx</h1>
+        <h1 class="sr-only">Synapx</h1>
       </div>
     </div>
 
@@ -308,8 +309,6 @@
       <section class="control-group hide-in-casillero">
         <label class="group-label">Tiempo de exposición</label>
         <div id="time-controls-row" class="time-controls time-controls-with-presets">
-          <button type="button" class="preset-btn active" data-time="1" title="Cargar perfil de 1 s">1 s</button>
-          <button type="button" class="preset-btn" data-time="4" title="Cargar perfil de 4 s">4 s</button>
           <button type="button" id="btn-time-manual" class="preset-btn" data-time="manual" title="Sin límite fijo: pulsa Espacio o la pantalla para avanzar">Manual</button>
           <div
             id="custom-time-wrap"
@@ -706,7 +705,11 @@
             <button type="button" id="btn-fontsize-default" class="mini-link-btn">Predeterminado</button>
           </div>
         </div>
-        <input type="range" id="input-fontsize" min="16" max="120" step="2" value="64" />
+        <div class="fontsize-slider-row">
+          <button type="button" id="btn-fontsize-dec" class="fontsize-step-btn" aria-label="Reducir tamaño">−</button>
+          <input type="range" id="input-fontsize" min="16" max="120" step="2" value="64" />
+          <button type="button" id="btn-fontsize-inc" class="fontsize-step-btn" aria-label="Aumentar tamaño">+</button>
+        </div>
       </section>
 
       <!-- AJUSTES DE ATAJOS DE TECLADO (ABRE FLOTANDO HACIA ARRIBA) -->
@@ -1763,23 +1766,13 @@
         if (slot !== '1' && slot !== '4' && slot !== 'custom') {
           slot = cfg.duration === 1 ? '1' : cfg.duration === 4 ? '4' : 'custom';
         }
-        var timeRow = document.getElementById('time-controls-row');
-        if (timeRow) timeRow.classList.toggle('is-cards-time', isCards);
         var isDiscManual = isCards
           ? Boolean((cfg.manualExposureByDiscipline && cfg.manualExposureByDiscipline.cards != null) ? cfg.manualExposureByDiscipline.cards : cfg.cardManualExposure)
           : Boolean(cfg.manualExposureByDiscipline && cfg.manualExposureByDiscipline[disc]);
-        document.querySelectorAll('.preset-btn[data-time]').forEach(function (b) {
-          var t = b.dataset.time;
-          if (t === 'manual') {
-            b.classList.remove('hidden');
-            b.classList.toggle('active', isDiscManual);
-          } else {
-            b.classList.toggle('hidden', isCards);
-            b.classList.toggle('active', !isCards && !isDiscManual && t === slot);
-          }
-        });
+        var btnManual = document.getElementById('btn-time-manual');
+        if (btnManual) btnManual.classList.toggle('active', isDiscManual);
         var customWrap = document.getElementById('custom-time-wrap');
-        if (customWrap) customWrap.classList.toggle('active', isCards ? !isDiscManual : (!isDiscManual && slot === 'custom'));
+        if (customWrap) customWrap.classList.toggle('active', !isDiscManual);
         var inputTime = document.getElementById('input-time');
         if (inputTime && cfg.duration != null) inputTime.value = cfg.duration;
 
@@ -2421,12 +2414,12 @@
     })();
   </script>
 
-  <script id="supabase-sdk-script" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" async></script>
+  <script id="supabase-sdk-script" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" async></script>
   <script src="js/db.js?v=2"></script>
-  <script src="js/casillero.js?v=119"></script>
-  <script src="js/stats.js?v=102"></script>
+  <script src="js/casillero.js?v=120"></script>
+  <script src="js/stats.js?v=103"></script>
   <script src="js/supabase-config.js?v=66"></script>
-  <script src="js/cloud.js?v=74"></script>
-  <script src="js/app.js?v=229"></script>
+  <script src="js/cloud.js?v=75"></script>
+  <script src="js/app.js?v=232"></script>
 </body>
 </html>

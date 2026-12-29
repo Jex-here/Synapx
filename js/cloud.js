@@ -14,10 +14,8 @@
     configured: false,
     sdkAvailable: false,
     modalOpen: false,
-    authTab: 'magic', // 'magic' | 'password'
     status: 'disconnected', // 'unconfigured' | 'disconnected' | 'syncing' | 'synced' | 'conflict' | 'offline' | 'error'
     user: null,
-    plan: 'free', // 'free' | 'pro'
     lastSyncedAt: null,
     pendingConflict: null, // { reason: 'first_sync' | 'conflict', remoteRow, remoteUpdatedAt }
     isSyncing: false,
@@ -364,22 +362,6 @@
   }
 
   // --- OPERACIONES CON SUPABASE ---
-  async function fetchUserProfile(userId) {
-    if (!supabaseClient || !userId) return 'free';
-    try {
-      const { data, error } = await supabaseClient
-        .from('profiles')
-        .select('plan')
-        .eq('id', userId)
-        .maybeSingle();
-
-      if (error || !data) return 'free';
-      return data.plan === 'pro' ? 'pro' : 'free';
-    } catch {
-      return 'free';
-    }
-  }
-
   async function fetchRemoteSyncRow(userId) {
     const { data, error } = await supabaseClient
       .from('user_sync')
@@ -661,7 +643,6 @@
         uploadTimer = null;
       }
       state.user = null;
-      state.plan = 'free';
       state.pendingConflict = null;
       state.isSyncing = false;
       state.status = state.configured ? 'disconnected' : 'unconfigured';
@@ -688,7 +669,7 @@
     const raw = String(err?.message || '').trim();
     const low = raw.toLowerCase();
     if (low.includes('rate limit')) {
-      return 'Supabase ha alcanzado el límite de correos por hora del plan gratuito (2 correos/hora). Espera un poco o desactiva "Confirm email" en Supabase durante las pruebas.';
+      return 'Se ha alcanzado el límite temporal de envío de correos por hora. Espera unos minutos antes de volver a intentarlo.';
     }
     if (low.includes('email not confirmed')) {
       return 'Tu correo todavía no está confirmado. Revisa tu bandeja de entrada o la carpeta de Spam.';
@@ -809,7 +790,6 @@
       // Garantizar cierre de sesión local aunque falle la red
     } finally {
       state.user = null;
-      state.plan = 'free';
       state.pendingConflict = null;
       state.status = 'disconnected';
       state.isSyncing = false;
