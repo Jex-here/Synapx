@@ -2528,6 +2528,57 @@
     return n.toString(2).padStart(4, '0');
   }
 
+  function getRankMappingModeInfo(src) {
+    if (src === 'bin4x1_words' || src === 'bin4x2') {
+      return {
+        kind: 'bin',
+        hint: 'Binario → Carta (4 bits, número 0–15 o hex 0–F; vacío = omitir)'
+      };
+    }
+    if (src === 'hex1' || src === 'hex2') {
+      return {
+        kind: 'hex',
+        hint: 'Hex → Carta (0–F o número 0–15; vacío = omitir)'
+      };
+    }
+    if (src === 'dec1' || src === 'dec2') {
+      return {
+        kind: 'dec',
+        hint: 'Decimal → Carta (solo 1 dígito 0–9; vacío o ≥10 = omitir)'
+      };
+    }
+    return {
+      kind: 'generic',
+      hint: 'Origen → Carta (número, hex 0–F o 4 bits; vacío = omitir)'
+    };
+  }
+
+  function formatRankChipResolved(rank, src, rankMap) {
+    const resolved = resolveRankToSourceCode(rank, src, rankMap);
+    if (!resolved) return { text: '—', isOmitted: true };
+    return { text: resolved, isOmitted: false };
+  }
+
+  function renderRankMappingChipsHtml(src, rankMap, dataAttrName) {
+    return CARD_RANKS.map((r) => {
+      const resolved = formatRankChipResolved(r, src, rankMap);
+      return `<label class="cas-derive-rank-chip${resolved.isOmitted ? ' is-omitted' : ''}">
+        <input type="text" maxlength="4" ${dataAttrName}="${escapeHtml(r)}" value="${escapeHtml(rankMap[r] ?? '')}" placeholder="—" />
+        <span class="cas-derive-rank-resolved">${escapeHtml(resolved.text)} ↓</span>
+        <span class="cas-derive-rank-target">${escapeHtml(r)}</span>
+      </label>`;
+    }).join('');
+  }
+
+  function updateRankChipResolvedUI(inputEl, rank, src, rankMap) {
+    const chip = inputEl.closest('.cas-derive-rank-chip');
+    if (!chip) return;
+    const resolved = formatRankChipResolved(rank, src, rankMap);
+    chip.classList.toggle('is-omitted', resolved.isOmitted);
+    const resolvedEl = chip.querySelector('.cas-derive-rank-resolved');
+    if (resolvedEl) resolvedEl.textContent = `${resolved.text} ↓`;
+  }
+
   function resolveRankToSourceCode(rank, src, rankMap) {
     const raw = String(rankMap[rank] ?? '').trim().toUpperCase();
     if (!raw) return '';
@@ -2783,12 +2834,9 @@
         </div>
       </div>
       ${showRankRule ? `<div class="cas-derive-ranks-wrap">
-        <span class="sub-label">Correspondencia por número (número, hex 0-F o 4 bits; vacío = omitir)</span>
+        <span class="sub-label">${escapeHtml(getRankMappingModeInfo(ui.cardsDeriveSource).hint)}</span>
         <div class="cas-derive-ranks-row">
-          ${CARD_RANKS.map((r) => `<label class="cas-derive-rank-chip">
-            <span>${escapeHtml(r)}</span>
-            <input type="text" maxlength="4" data-drank="${escapeHtml(r)}" value="${escapeHtml(rankMap[r] ?? '')}" placeholder="—" />
-          </label>`).join('')}
+          ${renderRankMappingChipsHtml(ui.cardsDeriveSource, rankMap, 'data-drank')}
         </div>
       </div>` : ''}
       <div class="cas-derive-foot" id="cas-derive-foot">
@@ -2852,6 +2900,7 @@
         if (!data.cards) data.cards = createDefaultCards();
         if (!data.cards.rankMap) data.cards.rankMap = { ...DEFAULT_CARD_RANK_MAP };
         data.cards.rankMap[inp.dataset.drank] = clean;
+        updateRankChipResolvedUI(inp, inp.dataset.drank, ui.cardsDeriveSource, data.cards.rankMap);
         scheduleSave();
         const ruleSel = els.cardsDeriveDrawer.querySelector('#sel-cas-derive-rule');
         if (ruleSel) ruleSel.value = detectRankMapPreset(data.cards.rankMap);
@@ -4440,10 +4489,10 @@
 
   function buildCrossCasilleroItems(sourceId, scope) {
     const items = [];
-    const pushItem = (code, val) => {
+    const pushItem = (code, val, srcCode = '') => {
       const clean = sanitizeImportedWord(val, scope.maxLen);
       if (clean && scope.validCodeSet.has(code)) {
-        items.push({ code, value: clean });
+        items.push(srcCode ? { code, value: clean, srcCode } : { code, value: clean });
       }
     };
 
@@ -4451,7 +4500,7 @@
       const src = sourceId.slice('cards_derive:'.length);
       const entries = computeCardsDerivationEntries(src);
       entries.forEach((e) => {
-        if (e.val) pushItem(e.key, e.val);
+        if (e.val) pushItem(e.key, e.val, e.srcCode);
       });
       return items;
     }
@@ -4624,6 +4673,9 @@
         const valTxt = scope.isPao
           ? [it.value.p, it.value.a, it.value.o].filter(Boolean).join(' · ')
           : it.value;
+        if (it.srcCode && it.srcCode !== '—') {
+          return `<span class="cas-import-sample-chip"><strong>${escapeHtml(it.srcCode)}</strong> → ${escapeHtml(it.code)}: ${escapeHtml(valTxt)}</span>`;
+        }
         return `<span class="cas-import-sample-chip"><strong>${escapeHtml(it.code)}</strong> → ${escapeHtml(valTxt)}</span>`;
       })
       .join('');
@@ -4648,6 +4700,11 @@
     if (ui.cardsTab === 'ranks') {
       const rankMap = getCardsRankMap();
       const activePreset = detectRankMapPreset(rankMap);
+      const rawSrcId = els.importOtherSelect?.value || '';
+      const activeSrc = rawSrcId.startsWith('cards_derive:')
+        ? rawSrcId.slice('cards_derive:'.length)
+        : rawSrcId;
+      const modeInfo = getRankMappingModeInfo(activeSrc);
       box.classList.remove('hidden');
       box.innerHTML = `
         <label class="cas-import-other-label">
@@ -4661,12 +4718,9 @@
           </select>
         </label>
         <div class="cas-derive-ranks-wrap">
-          <span class="sub-label">Qué va a cada carta (número, hex 0-F o 4 bits; vacío = omitir)</span>
+          <span class="sub-label">${escapeHtml(modeInfo.hint)}</span>
           <div class="cas-derive-ranks-row">
-            ${CARD_RANKS.map((r) => `<label class="cas-derive-rank-chip">
-              <span>${escapeHtml(r)}</span>
-              <input type="text" maxlength="4" data-irank="${escapeHtml(r)}" value="${escapeHtml(rankMap[r] ?? '')}" placeholder="—" />
-            </label>`).join('')}
+            ${renderRankMappingChipsHtml(activeSrc, rankMap, 'data-irank')}
           </div>
         </div>
       `;
@@ -4689,6 +4743,7 @@
           if (!data.cards) data.cards = createDefaultCards();
           if (!data.cards.rankMap) data.cards.rankMap = { ...DEFAULT_CARD_RANK_MAP };
           data.cards.rankMap[inp.dataset.irank] = clean;
+          updateRankChipResolvedUI(inp, inp.dataset.irank, activeSrc, data.cards.rankMap);
           scheduleSave();
           const ruleSel = box.querySelector('#sel-cas-import-rank-rule');
           if (ruleSel) ruleSel.value = detectRankMapPreset(data.cards.rankMap);

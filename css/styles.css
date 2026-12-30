@@ -10341,17 +10341,43 @@ html[data-theme="light"] .cards-recall-cluster {
   width: 100%;
   background: transparent;
   border: none;
+  border-bottom: 1px dashed var(--border);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-align: center;
-  padding: 1px 0;
+  padding: 1px 0 2px;
 }
 
 .cas-derive-rank-chip input:focus {
   outline: none;
   color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.cas-derive-rank-resolved {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.cas-derive-rank-target {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.1;
+}
+
+.cas-derive-rank-chip.is-omitted {
+  opacity: 0.62;
+}
+
+.cas-derive-rank-chip.is-omitted .cas-derive-rank-target {
+  color: var(--muted);
 }
 
 .cas-derive-foot {
