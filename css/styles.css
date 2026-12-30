@@ -11294,6 +11294,19 @@ html[data-theme="light"] .cas-import-tab-btn.active {
   width: 100%;
 }
 
+.cas-import-other-mapping {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.cas-import-other-mapping.hidden {
+  display: none !important;
+}
+
 .cas-import-hint code {
   font-family: var(--mono);
   font-size: 0.76rem;

@@ -948,9 +948,9 @@
     importPaneOther: document.getElementById('cas-import-pane-other'),
     importTextTools: document.getElementById('cas-import-text-tools'),
     importOtherSelect: document.getElementById('cas-import-other-select'),
+    importOtherMapping: document.getElementById('cas-import-other-mapping'),
     importTextarea: document.getElementById('cas-import-textarea'),
     btnSmartUpload: document.getElementById('btn-cas-smart-upload'),
-    btnSmartExample: document.getElementById('btn-cas-smart-example'),
     inputSmartFile: document.getElementById('input-cas-smart-file'),
     importModeBtns: document.querySelectorAll('.cas-import-mode-btn'),
     importPreview: document.getElementById('cas-import-preview'),
@@ -4636,6 +4636,105 @@
     els.btnImportApply.disabled = willWrite.length === 0;
   }
 
+  function renderSmartImportOtherMapping() {
+    const box = els.importOtherMapping;
+    if (!box) return;
+    if (smartImportTab !== 'other' || ui.discipline !== 'cards') {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+
+    if (ui.cardsTab === 'ranks') {
+      const rankMap = getCardsRankMap();
+      const activePreset = detectRankMapPreset(rankMap);
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <label class="cas-import-other-label">
+          <span>Correspondencia rápida</span>
+          <select id="sel-cas-import-rank-rule" class="select-input cas-import-other-select">
+            <option value="custom"${activePreset === 'custom' ? ' selected' : ''}>Personalizada</option>
+            <option value="ten0"${activePreset === 'ten0' ? ' selected' : ''}>10=0, A-9=1-9, J/Q/K=10-12</option>
+            <option value="ten0_11"${activePreset === 'ten0_11' ? ' selected' : ''}>10=0, A-9=1-9, J/Q/K=11-13</option>
+            <option value="oneBased"${activePreset === 'oneBased' ? ' selected' : ''}>A-K = 1-13</option>
+            <option value="zeroBased"${activePreset === 'zeroBased' ? ' selected' : ''}>A-K = 0-12</option>
+          </select>
+        </label>
+        <div class="cas-derive-ranks-wrap">
+          <span class="sub-label">Qué va a cada carta (número, hex 0-F o 4 bits; vacío = omitir)</span>
+          <div class="cas-derive-ranks-row">
+            ${CARD_RANKS.map((r) => `<label class="cas-derive-rank-chip">
+              <span>${escapeHtml(r)}</span>
+              <input type="text" maxlength="4" data-irank="${escapeHtml(r)}" value="${escapeHtml(rankMap[r] ?? '')}" placeholder="—" />
+            </label>`).join('')}
+          </div>
+        </div>
+      `;
+
+      box.querySelector('#sel-cas-import-rank-rule')?.addEventListener('change', (e) => {
+        const preset = CARD_RANK_MAP_PRESETS[e.target.value];
+        if (preset) {
+          if (!data.cards) data.cards = createDefaultCards();
+          data.cards.rankMap = { ...preset };
+          scheduleSave();
+          renderSmartImportOtherMapping();
+          updateSmartImportPreview();
+        }
+      });
+
+      box.querySelectorAll('.cas-derive-rank-chip input').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const clean = inp.value.toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 4);
+          if (inp.value !== clean) inp.value = clean;
+          if (!data.cards) data.cards = createDefaultCards();
+          if (!data.cards.rankMap) data.cards.rankMap = { ...DEFAULT_CARD_RANK_MAP };
+          data.cards.rankMap[inp.dataset.irank] = clean;
+          scheduleSave();
+          const ruleSel = box.querySelector('#sel-cas-import-rank-rule');
+          if (ruleSel) ruleSel.value = detectRankMapPreset(data.cards.rankMap);
+          updateSmartImportPreview();
+        });
+      });
+      return;
+    }
+
+    if (ui.cardsTab === 'suits') {
+      const suitBits = getCardsSuitBitsMap();
+      const orderedSuits = getOrderedCardSuits();
+      const bitConflicts = getCardSuitBitConflicts(suitBits);
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="cas-derive-field">
+          <span class="sub-label">Bits por palo</span>
+          <div class="cas-derive-bits-row">
+            ${orderedSuits.map((s) => `<label class="cas-derive-bit-chip${bitConflicts.conflictCodes.has(suitBits[s.id]) ? ' conflict' : ''}">
+              ${formatSuitTokenHTML(s.id)}
+              <input type="text" maxlength="2" data-ibit="${escapeHtml(s.id)}" value="${escapeHtml(suitBits[s.id] || '')}" />
+            </label>`).join('')}
+          </div>
+        </div>
+      `;
+
+      box.querySelectorAll('.cas-derive-bit-chip input').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const clean = inp.value.replace(/[^01]/g, '').slice(0, 2);
+          if (clean.length === 2) {
+            if (!data.cards) data.cards = createDefaultCards();
+            data.cards.suitBits[inp.dataset.ibit] = clean;
+            syncSuitBitsBootCache(data.cards.suitBits);
+            scheduleSave();
+          }
+          renderSmartImportOtherMapping();
+          updateSmartImportPreview();
+        });
+      });
+      return;
+    }
+
+    box.classList.add('hidden');
+    box.innerHTML = '';
+  }
+
   function setSmartImportTab(nextTab) {
     smartImportTab = nextTab === 'other' ? 'other' : 'text';
     els.importTabBtns.forEach((b) =>
@@ -4644,6 +4743,7 @@
     if (els.importPaneText) els.importPaneText.classList.toggle('hidden', smartImportTab !== 'text');
     if (els.importPaneOther) els.importPaneOther.classList.toggle('hidden', smartImportTab !== 'other');
     if (els.importTextTools) els.importTextTools.classList.toggle('hidden', smartImportTab !== 'text');
+    renderSmartImportOtherMapping();
     updateSmartImportPreview();
   }
 
@@ -4780,7 +4880,10 @@
     btn.addEventListener('click', () => setSmartImportTab(btn.dataset.importTab));
   });
   if (els.importOtherSelect) {
-    els.importOtherSelect.addEventListener('change', updateSmartImportPreview);
+    els.importOtherSelect.addEventListener('change', () => {
+      renderSmartImportOtherMapping();
+      updateSmartImportPreview();
+    });
   }
   if (els.btnImportClose) els.btnImportClose.addEventListener('click', closeSmartImportModal);
   if (els.btnImportCancel) els.btnImportCancel.addEventListener('click', closeSmartImportModal);
@@ -4796,24 +4899,6 @@
       const file = e.target.files[0];
       await loadFileIntoSmartImport(file);
       els.inputSmartFile.value = '';
-    });
-  }
-  if (els.btnSmartExample) {
-    els.btnSmartExample.addEventListener('click', async () => {
-      const scope = getSmartImportScope();
-      try {
-        await navigator.clipboard.writeText(scope.exampleText);
-        const orig = els.btnSmartExample.textContent;
-        els.btnSmartExample.textContent = '¡Copiado!';
-        setTimeout(() => {
-          if (els.btnSmartExample) els.btnSmartExample.textContent = orig;
-        }, 1400);
-      } catch {
-        if (els.importTextarea && !els.importTextarea.value.trim()) {
-          els.importTextarea.value = scope.exampleText;
-          updateSmartImportPreview();
-        }
-      }
     });
   }
   els.importModeBtns.forEach((btn) => {
