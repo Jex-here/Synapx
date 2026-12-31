@@ -4489,10 +4489,13 @@
 
   function buildCrossCasilleroItems(sourceId, scope) {
     const items = [];
-    const pushItem = (code, val, srcCode = '') => {
+    const pushItem = (code, val, srcCode = '', srcHtml = '') => {
       const clean = sanitizeImportedWord(val, scope.maxLen);
       if (clean && scope.validCodeSet.has(code)) {
-        items.push(srcCode ? { code, value: clean, srcCode } : { code, value: clean });
+        const entry = { code, value: clean };
+        if (srcCode) entry.srcCode = srcCode;
+        if (srcHtml) entry.srcHtml = srcHtml;
+        items.push(entry);
       }
     };
 
@@ -4514,11 +4517,11 @@
     if (sourceId === 'bin4_1_to_dec1') {
       const chunkToDig = getBinary4ChunkToDigitMap();
       Object.entries(chunkToDig).forEach(([chunk, dig]) => {
-        if (binWords4[chunk]) pushItem(dig, binWords4[chunk]);
+        if (binWords4[chunk]) pushItem(dig, binWords4[chunk], chunk);
       });
     } else if (sourceId === 'hex1_to_dec1') {
       DECIMAL_DIGITS.forEach((d) => {
-        if (hexWords[d]) pushItem(d, hexWords[d]);
+        if (hexWords[d]) pushItem(d, hexWords[d], d);
       });
     } else if (sourceId === 'bin4_2_to_dec2') {
       const chunkToDig = getBinary4ChunkToDigitMap();
@@ -4526,13 +4529,13 @@
       chunks.forEach((c1) => {
         chunks.forEach((c2) => {
           const w = binWords4[c1 + c2];
-          if (w) pushItem(chunkToDig[c1] + chunkToDig[c2], w);
+          if (w) pushItem(chunkToDig[c1] + chunkToDig[c2], w, `${c1}/${c2}`);
         });
       });
     } else if (sourceId === 'hex2_to_dec2') {
       for (let i = 0; i < 100; i++) {
         const k = String(i).padStart(2, '0');
-        if (hexWords[k]) pushItem(k, hexWords[k]);
+        if (hexWords[k]) pushItem(k, hexWords[k], k);
       }
     } else if (sourceId === 'quads_to_dec2') {
       const chunkToDig = getBinary4ChunkToDigitMap();
@@ -4542,27 +4545,29 @@
         const b8 = getCardQuadBits(qd);
         const d1 = chunkToDig[b8.slice(0, 4)];
         const d2 = chunkToDig[b8.slice(4)];
-        if (d1 !== undefined && d2 !== undefined) pushItem(d1 + d2, w);
+        if (d1 !== undefined && d2 !== undefined) {
+          pushItem(d1 + d2, w, '', formatCardSuitSeqHTML(qd));
+        }
       });
     } else if (sourceId === 'bin4_1_to_hex1') {
       generateBinaryCodes(4).forEach((b4) => {
-        if (binWords4[b4]) pushItem(parseInt(b4, 2).toString(16).toUpperCase(), binWords4[b4]);
+        if (binWords4[b4]) pushItem(parseInt(b4, 2).toString(16).toUpperCase(), binWords4[b4], b4);
       });
     } else if (sourceId === 'dec1_to_hex1') {
       DECIMAL_DIGITS.forEach((d) => {
-        if (decWords[d]) pushItem(d, decWords[d]);
+        if (decWords[d]) pushItem(d, decWords[d], d);
       });
     } else if (sourceId === 'bin4_2_to_hex2') {
       Object.entries(binWords4).forEach(([b8, w]) => {
         if (/^[01]{8}$/.test(b8) && w) {
           const h = parseInt(b8, 2).toString(16).toUpperCase().padStart(2, '0');
-          pushItem(h, w);
+          pushItem(h, w, `${b8.slice(0, 4)}/${b8.slice(4)}`);
         }
       });
     } else if (sourceId === 'dec2_to_hex2') {
       for (let i = 0; i < 100; i++) {
         const k = String(i).padStart(2, '0');
-        if (decWords[k]) pushItem(k, decWords[k]);
+        if (decWords[k]) pushItem(k, decWords[k], k);
       }
     } else if (sourceId === 'quads_to_hex2') {
       getOrderedSuitQuads().forEach((qd) => {
@@ -4570,7 +4575,7 @@
         if (!w) return;
         const b8 = getCardQuadBits(qd);
         const h = parseInt(b8, 2).toString(16).toUpperCase().padStart(2, '0');
-        pushItem(h, w);
+        pushItem(h, w, '', formatCardSuitSeqHTML(qd));
       });
     } else if (sourceId === 'dec_to_bin') {
       const bits = ui.binaryBits;
@@ -4587,35 +4592,35 @@
       });
       if (binRows === 1) {
         Object.entries(chunkToDig).forEach(([c, d]) => {
-          if (decWords[d]) pushItem(c, decWords[d]);
+          if (decWords[d]) pushItem(c, decWords[d], d);
         });
       } else {
         const entries = Object.entries(chunkToDig);
         entries.forEach(([c1, d1]) => {
           entries.forEach(([c2, d2]) => {
-            if (decWords[d1 + d2]) pushItem(c1 + c2, decWords[d1 + d2]);
+            if (decWords[d1 + d2]) pushItem(c1 + c2, decWords[d1 + d2], d1 + d2);
           });
         });
       }
     } else if (sourceId === 'hex1_to_bin4_1') {
       HEX_DIGITS.forEach((h) => {
-        if (hexWords[h]) pushItem(parseInt(h, 16).toString(2).padStart(4, '0'), hexWords[h]);
+        if (hexWords[h]) pushItem(parseInt(h, 16).toString(2).padStart(4, '0'), hexWords[h], h);
       });
     } else if (sourceId === 'hex2_to_bin4_2') {
       Object.entries(hexWords).forEach(([h, w]) => {
         if (/^[0-9A-F]{2}$/i.test(h) && w) {
-          pushItem(parseInt(h, 16).toString(2).padStart(8, '0'), w);
+          pushItem(parseInt(h, 16).toString(2).padStart(8, '0'), w, h.toUpperCase());
         }
       });
     } else if (sourceId === 'quads_to_bin4_2') {
       getOrderedSuitQuads().forEach((qd) => {
         const w = cardsData.suitQuadWords?.[qd];
-        if (w) pushItem(getCardQuadBits(qd), w);
+        if (w) pushItem(getCardQuadBits(qd), w, '', formatCardSuitSeqHTML(qd));
       });
     } else if (sourceId === 'triples_to_bin3_2') {
       getOrderedSuitTriples().forEach((tr) => {
         const w = cardsData.suitTripleWords?.[tr];
-        if (w) pushItem(getCardQuadBits(tr), w);
+        if (w) pushItem(getCardQuadBits(tr), w, '', formatCardSuitSeqHTML(tr));
       });
     }
     return items;
@@ -4667,16 +4672,27 @@
       return !scope.getCurrent(it.code);
     });
     const skipped = res.items.length - willWrite.length;
-    const sampleHtml = res.items
-      .slice(0, 4)
+    const formatTargetCode = (code) => {
+      if (ui.discipline === 'binaries' && (ui.binarySubview === '2' || Number(ui.binarySubview) === 2)) {
+        const b = Number(ui.binaryBits) || 4;
+        if (code.length === b * 2) return `${code.slice(0, b)}/${code.slice(b)}`;
+      }
+      return code;
+    };
+    const previewItems = (willWrite.length > 0 ? willWrite : res.items).slice(0, 4);
+    const sampleHtml = previewItems
       .map((it) => {
         const valTxt = scope.isPao
           ? [it.value.p, it.value.a, it.value.o].filter(Boolean).join(' · ')
           : it.value;
-        if (it.srcCode && it.srcCode !== '—') {
-          return `<span class="cas-import-sample-chip"><strong>${escapeHtml(it.srcCode)}</strong> → ${escapeHtml(it.code)}: ${escapeHtml(valTxt)}</span>`;
+        const targetDisp = formatTargetCode(it.code);
+        if (it.srcHtml) {
+          return `<span class="cas-import-sample-chip">${it.srcHtml} → <strong>${escapeHtml(targetDisp)}</strong>: ${escapeHtml(valTxt)}</span>`;
         }
-        return `<span class="cas-import-sample-chip"><strong>${escapeHtml(it.code)}</strong> → ${escapeHtml(valTxt)}</span>`;
+        if (it.srcCode && it.srcCode !== '—') {
+          return `<span class="cas-import-sample-chip"><strong>${escapeHtml(it.srcCode)}</strong> → ${escapeHtml(targetDisp)}: ${escapeHtml(valTxt)}</span>`;
+        }
+        return `<span class="cas-import-sample-chip"><strong>${escapeHtml(targetDisp)}</strong> → ${escapeHtml(valTxt)}</span>`;
       })
       .join('');
     const skipTxt = skipped > 0 ? ` (${skipped} ya rellenas se mantendrán)` : '';
@@ -4688,12 +4704,62 @@
     els.btnImportApply.disabled = willWrite.length === 0;
   }
 
+  function renderSuitBitsMappingBox(box, labelText = 'Bits por palo') {
+    const suitBits = getCardsSuitBitsMap();
+    const orderedSuits = getOrderedCardSuits();
+    const bitConflicts = getCardSuitBitConflicts(suitBits);
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <div class="cas-derive-field">
+        <span class="sub-label">${escapeHtml(labelText)}</span>
+        <div class="cas-derive-bits-row">
+          ${orderedSuits.map((s) => `<label class="cas-derive-bit-chip${bitConflicts.conflictCodes.has(suitBits[s.id]) ? ' conflict' : ''}">
+            ${formatSuitTokenHTML(s.id)}
+            <input type="text" maxlength="2" data-ibit="${escapeHtml(s.id)}" value="${escapeHtml(suitBits[s.id] || '')}" />
+          </label>`).join('')}
+        </div>
+      </div>
+    `;
+
+    box.querySelectorAll('.cas-derive-bit-chip input').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const clean = inp.value.replace(/[^01]/g, '').slice(0, 2);
+        if (clean.length === 2) {
+          if (!data.cards) data.cards = createDefaultCards();
+          data.cards.suitBits[inp.dataset.ibit] = clean;
+          syncSuitBitsBootCache(data.cards.suitBits);
+          scheduleSave();
+        }
+        renderSmartImportOtherMapping();
+        updateSmartImportPreview();
+      });
+    });
+  }
+
   function renderSmartImportOtherMapping() {
     const box = els.importOtherMapping;
     if (!box) return;
-    if (smartImportTab !== 'other' || ui.discipline !== 'cards') {
+    if (smartImportTab !== 'other') {
       box.classList.add('hidden');
       box.innerHTML = '';
+      return;
+    }
+
+    const srcId = els.importOtherSelect?.value || '';
+    const suitBitSources = new Set([
+      'quads_to_bin4_2',
+      'triples_to_bin3_2',
+      'quads_to_dec2',
+      'quads_to_hex2'
+    ]);
+
+    if (ui.discipline !== 'cards') {
+      if (suitBitSources.has(srcId)) {
+        renderSuitBitsMappingBox(box, 'Equivalencia de cada palo (2 bits por palo)');
+      } else {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+      }
       return;
     }
 
@@ -4754,35 +4820,7 @@
     }
 
     if (ui.cardsTab === 'suits') {
-      const suitBits = getCardsSuitBitsMap();
-      const orderedSuits = getOrderedCardSuits();
-      const bitConflicts = getCardSuitBitConflicts(suitBits);
-      box.classList.remove('hidden');
-      box.innerHTML = `
-        <div class="cas-derive-field">
-          <span class="sub-label">Bits por palo</span>
-          <div class="cas-derive-bits-row">
-            ${orderedSuits.map((s) => `<label class="cas-derive-bit-chip${bitConflicts.conflictCodes.has(suitBits[s.id]) ? ' conflict' : ''}">
-              ${formatSuitTokenHTML(s.id)}
-              <input type="text" maxlength="2" data-ibit="${escapeHtml(s.id)}" value="${escapeHtml(suitBits[s.id] || '')}" />
-            </label>`).join('')}
-          </div>
-        </div>
-      `;
-
-      box.querySelectorAll('.cas-derive-bit-chip input').forEach((inp) => {
-        inp.addEventListener('change', () => {
-          const clean = inp.value.replace(/[^01]/g, '').slice(0, 2);
-          if (clean.length === 2) {
-            if (!data.cards) data.cards = createDefaultCards();
-            data.cards.suitBits[inp.dataset.ibit] = clean;
-            syncSuitBitsBootCache(data.cards.suitBits);
-            scheduleSave();
-          }
-          renderSmartImportOtherMapping();
-          updateSmartImportPreview();
-        });
-      });
+      renderSuitBitsMappingBox(box, 'Bits por palo');
       return;
     }
 
